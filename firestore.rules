@@ -2,12 +2,12 @@ rules_version = '2';
 
 // ===== 질문함 보안 규칙 =====
 // 팔로워: 새 편지 추가만 가능 (읽기, 고치기, 지우기 불가)
-// 관리자(ADMIN_UID): 읽기, 지우기, "읽음" 표시만 가능
+// 관리자(아래 UID 계정): 읽기, 지우기, "읽음" 표시만 가능
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function isAdmin() {
-      return request.auth != null && request.auth.uid == "ADMIN_UID";
+      return request.auth != null && request.auth.uid == "zVIMjP5qvAOKP6bWDqRL7cRmZSv1";
     }
 
     // 질문 목록의 i번째 칸이 없거나, 1~1000자 글자면 통과
