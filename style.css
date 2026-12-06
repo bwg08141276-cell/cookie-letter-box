@@ -1,0 +1,210 @@
+/* ===== 색상과 글꼴 모음: 여기 값만 바꾸면 전체 분위기가 바뀌어요 ===== */
+:root {
+  --cream: #FBF3E4;
+  --paper: #FFFBF3;
+  --butter: #E9B949;
+  --brown: #6B3E1F;
+  --brown-soft: #9A6B47;
+  --line: #E9D9BC;
+  --deep-red: #A8282C;
+  --forest: #2F5D46;
+  --title-font: "Playfair Display", Georgia, serif;
+  --body-font: "Gowun Batang", "Apple SD Gothic Neo", serif;
+  --radius: 22px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  background: var(--cream);
+  color: var(--brown);
+  font-family: var(--body-font);
+  -webkit-tap-highlight-color: transparent;
+  word-break: keep-all;   /* 한글이 단어 중간에서 줄바꿈되지 않게 */
+  overflow-x: hidden;
+}
+
+/* ----- 화면(장면) 전환 ----- */
+.screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: max(32px, env(safe-area-inset-top)) 22px max(32px, env(safe-area-inset-bottom));
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+.screen.active { display: flex; animation: fadeUp 0.6s ease both; }
+
+h1, h2 { font-family: var(--title-font); font-weight: 700; letter-spacing: 0.01em; }
+h1 { font-size: clamp(30px, 8vw, 48px); line-height: 1.15; }
+h2 { font-size: clamp(24px, 6vw, 32px); }
+p  { font-size: 16px; line-height: 1.7; }
+.sub { color: var(--brown-soft); }
+
+/* ----- 버튼 ----- */
+.btn {
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  padding: 15px 30px;
+  font: 700 17px var(--body-font);
+  color: #fff;
+  background: var(--deep-red);
+  box-shadow: 0 4px 0 #7E1F22, 0 10px 20px rgba(107, 62, 31, 0.18);
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #7E1F22, 0 4px 10px rgba(107, 62, 31, 0.18); }
+.btn:disabled { opacity: 0.55; }
+.btn.green { background: var(--forest); box-shadow: 0 4px 0 #1F4030, 0 10px 20px rgba(47, 93, 70, 0.2); }
+.btn.ghost {
+  background: transparent;
+  color: var(--brown);
+  border: 2px solid var(--line);
+  box-shadow: none;
+}
+.btn-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+/* ----- 입구 ----- */
+.sign {
+  display: inline-block;
+  padding: 6px 16px;
+  border: 2px dashed var(--deep-red);
+  border-radius: 999px;
+  color: var(--deep-red);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+}
+.hero-cookie { width: min(56vw, 240px); animation: bob 3s ease-in-out infinite; }
+
+/* ----- 편지지 ----- */
+.letter {
+  width: min(100%, 520px);
+  background: var(--paper);
+  border-radius: var(--radius);
+  padding: 26px 22px 22px;
+  box-shadow: 0 2px 0 var(--line), 0 18px 40px rgba(107, 62, 31, 0.12);
+  text-align: left;
+  position: relative;
+}
+.letter::before { /* 편지지 위쪽 체크무늬 띠 */
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 10px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: repeating-linear-gradient(90deg, var(--deep-red) 0 14px, var(--paper) 14px 28px);
+  opacity: 0.85;
+}
+.letter label { display: block; font-size: 14px; color: var(--brown-soft); margin: 10px 0 6px; }
+
+.letter input,
+.letter textarea {
+  width: 100%;
+  font: 17px/1.8 var(--body-font);   /* 16px 이상이어야 아이폰이 확대하지 않아요 */
+  color: var(--brown);
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+}
+.letter input {
+  border-bottom: 2px dotted var(--line);
+  padding: 4px 2px;
+}
+.letter textarea {
+  min-height: 130px;
+  padding: 0 2px;
+  /* 편지지 줄 */
+  background-image: linear-gradient(transparent calc(1.8em - 1px), var(--line) calc(1.8em - 1px));
+  background-size: 100% 1.8em;
+  background-attachment: local;
+}
+
+.q-block { margin-top: 14px; padding-top: 6px; border-top: 1px dashed var(--line); }
+.q-block:first-of-type { border-top: none; }
+.q-head { display: flex; justify-content: space-between; align-items: center; }
+.q-head span { font-size: 14px; color: var(--brown-soft); }
+.q-remove {
+  border: none; background: none; color: var(--brown-soft);
+  font: 14px var(--body-font); padding: 6px; cursor: pointer;
+}
+.counter { text-align: right; font-size: 12px; color: var(--brown-soft); }
+.add-q {
+  margin-top: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 2px dashed var(--line);
+  border-radius: 14px;
+  background: none;
+  font: 15px var(--body-font);
+  color: var(--brown-soft);
+  cursor: pointer;
+}
+
+/* ----- 최종 확인 ----- */
+.preview-q {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 17px;
+  line-height: 1.8;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.preview-q:last-child { border-bottom: none; }
+.from { margin-top: 12px; text-align: right; color: var(--brown-soft); }
+
+/* ----- 완료: 편지 봉투가 날아가요 ----- */
+.envelope { width: 150px; animation: flyAway 2.4s ease-in-out 0.3s both; }
+.done-text { animation: fadeUp 0.8s ease 1.6s both; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+
+/* ----- 알림 ----- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  transform: translate(-50%, 20px);
+  opacity: 0;
+  pointer-events: none;
+  background: var(--brown);
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-size: 15px;
+  z-index: 10;
+  transition: transform 0.3s, opacity 0.3s;
+  max-width: 90vw;
+}
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+/* ----- 내리는 눈 ----- */
+.snow {
+  position: fixed;
+  top: -12px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(201, 216, 211, 0.9);
+  pointer-events: none;
+  z-index: 0;
+  animation: fall linear infinite;
+}
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
+@keyframes fall { to { transform: translate(20px, 110vh); } }
+@keyframes flyAway {
+  0%   { transform: translate(0, 0) scale(1) rotate(0); opacity: 1; }
+  30%  { transform: translate(0, 10px) scale(1.05) rotate(-4deg); }
+  100% { transform: translate(60vw, -70vh) scale(0.3) rotate(18deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}

@@ -1,0 +1,42 @@
+rules_version = '2';
+
+// ===== 질문함 보안 규칙 =====
+// 팔로워: 새 편지 추가만 가능 (읽기, 고치기, 지우기 불가)
+// 관리자(ADMIN_UID): 읽기, 지우기, "읽음" 표시만 가능
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == "ADMIN_UID";
+    }
+
+    // 질문 목록의 i번째 칸이 없거나, 1~1000자 글자면 통과
+    function okQuestion(qs, i) {
+      return qs.size() <= i || (qs[i] is string && qs[i].size() > 0 && qs[i].size() <= 1000);
+    }
+
+    function validLetter(d) {
+      return d.keys().hasOnly(["questions", "nickname", "cookie", "wrapping", "createdAt", "read"])
+        && d.keys().hasAll(["questions", "nickname", "createdAt", "read"])
+        && d.questions is list
+        && d.questions.size() >= 1 && d.questions.size() <= 10
+        && okQuestion(d.questions, 0) && okQuestion(d.questions, 1)
+        && okQuestion(d.questions, 2) && okQuestion(d.questions, 3)
+        && okQuestion(d.questions, 4) && okQuestion(d.questions, 5)
+        && okQuestion(d.questions, 6) && okQuestion(d.questions, 7)
+        && okQuestion(d.questions, 8) && okQuestion(d.questions, 9)
+        && d.nickname is string && d.nickname.size() <= 30
+        && d.createdAt == request.time
+        && d.read == false
+        && (!("cookie" in d) || d.cookie == null || d.cookie is map)
+        && (!("wrapping" in d) || d.wrapping == null || d.wrapping is map);
+    }
+
+    match /letters/{letterId} {
+      allow create: if validLetter(request.resource.data);
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["read"]);
+    }
+  }
+}

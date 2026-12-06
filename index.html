@@ -5,92 +5,64 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Christmas Cookie Atelier</title>
   <meta name="theme-color" content="#FBF3E4">
-  <style>
-    /* ===== 색상 모음: 여기 값만 바꾸면 전체 분위기가 바뀌어요 ===== */
-    :root {
-      --cream: #FBF3E4;
-      --butter: #E9B949;
-      --brown: #6B3E1F;
-      --deep-red: #A8282C;
-      --forest: #2F5D46;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      min-height: 100vh;
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      padding: 32px 24px;
-      background: var(--cream);
-      color: var(--brown);
-      font-family: Georgia, "Apple SD Gothic Neo", serif;
-      text-align: center;
-      overflow: hidden;
-    }
-
-    .cookie {
-      width: min(62vw, 260px);
-      animation: bob 3s ease-in-out infinite;
-    }
-
-    h1 {
-      font-size: clamp(26px, 7vw, 40px);
-      letter-spacing: 0.02em;
-    }
-
-    .soon {
-      display: inline-block;
-      padding: 8px 18px;
-      border: 2px dashed var(--deep-red);
-      border-radius: 999px;
-      color: var(--deep-red);
-      font-size: 15px;
-    }
-
-    p { font-size: 16px; line-height: 1.6; opacity: 0.85; }
-
-    /* 내리는 눈 */
-    .snow {
-      position: fixed;
-      top: -10px;
-      color: #fff;
-      text-shadow: 0 0 4px #c9d8d3;
-      pointer-events: none;
-      animation: fall linear infinite;
-    }
-
-    @keyframes bob {
-      0%, 100% { transform: translateY(0) rotate(-2deg); }
-      50%      { transform: translateY(-8px) rotate(2deg); }
-    }
-    @keyframes fall {
-      to { transform: translateY(110vh); }
-    }
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <img class="cookie" src="images/gingerbread.svg" alt="진저브레드 쿠키">
-  <h1>Christmas Cookie Atelier</h1>
-  <span class="soon">Coming soon</span>
-  <p>따뜻한 쿠키 공방이 곧 문을 열어요.<br>조금만 기다려 주세요!</p>
 
-  <script>
-    // 눈송이 20개를 화면 곳곳에 뿌려요
-    for (let i = 0; i < 20; i++) {
-      const flake = document.createElement('div');
-      flake.className = 'snow';
-      flake.textContent = '❄';
-      flake.style.left = Math.random() * 100 + 'vw';
-      flake.style.fontSize = 8 + Math.random() * 12 + 'px';
-      flake.style.animationDuration = 6 + Math.random() * 8 + 's';
-      flake.style.animationDelay = -Math.random() * 14 + 's';
-      document.body.appendChild(flake);
-    }
-  </script>
+  <!-- 1. 베이커리 입구 -->
+  <section class="screen active" id="screen-intro">
+    <img class="hero-cookie" src="images/gingerbread.svg" alt="진저브레드 쿠키">
+    <span class="sign">OPEN</span>
+    <h1>Christmas<br>Cookie Atelier</h1>
+    <p class="sub">따뜻한 쿠키 공방에 오신 걸 환영해요.<br>궁금한 것이나 하고 싶은 말을 편지로 남겨 주세요.</p>
+    <button class="btn" data-go="letter">편지 쓰러 들어가기</button>
+  </section>
+
+  <!-- (나중에 여기에 '쿠키 만들기', '포장하기' 화면이 들어가요) -->
+
+  <!-- 2. 편지 쓰기 -->
+  <section class="screen" id="screen-letter">
+    <h2>To. 쿠키 공방 주인</h2>
+    <div class="letter">
+      <div id="questions"></div>
+      <button class="add-q" id="add-question" type="button">+ 질문 하나 더 쓰기</button>
+      <label for="nickname">From. (비워 두면 익명으로 보내져요)</label>
+      <input id="nickname" maxlength="30" placeholder="익명의 쿠키" autocomplete="off">
+    </div>
+    <div class="btn-row">
+      <button class="btn ghost" data-go="intro">처음으로</button>
+      <button class="btn green" id="to-confirm">다 썼어요</button>
+    </div>
+  </section>
+
+  <!-- 3. 최종 확인 -->
+  <section class="screen" id="screen-confirm">
+    <h2>이대로 보낼까요?</h2>
+    <div class="letter">
+      <div id="preview"></div>
+      <p class="from" id="preview-from"></p>
+    </div>
+    <div class="btn-row">
+      <button class="btn ghost" data-go="letter">고치기</button>
+      <button class="btn" id="send">보내기</button>
+    </div>
+  </section>
+
+  <!-- 4. 전송 완료 -->
+  <section class="screen" id="screen-done">
+    <img class="envelope" src="images/envelope.svg" alt="날아가는 편지 봉투">
+    <div class="done-text">
+      <h2>편지가 도착했어요!</h2>
+      <p class="sub">소중한 편지 고마워요.<br>쿠키처럼 따뜻한 연말 보내세요.</p>
+      <button class="btn green" id="again">편지 한 통 더 쓰기</button>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="app.js"></script>
 </body>
 </html>
