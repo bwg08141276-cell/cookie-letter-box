@@ -1,4 +1,5 @@
 import { db, auth } from "./firebase.js";
+import { cookieSVG, boxSVG } from "./render.js";
 import {
   signInWithEmailAndPassword, onAuthStateChanged, signOut,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
@@ -109,6 +110,11 @@ function render() {
     when.textContent = formatDate(l.createdAt);
     head.append(who, when);
 
+    const gifts = document.createElement("div");
+    gifts.className = "card-gifts";
+    if (l.cookie) gifts.innerHTML += cookieSVG(l.cookie);
+    if (l.wrapping) gifts.innerHTML += boxSVG(l.wrapping);
+
     const body = document.createElement("div");
     body.className = "card-body";
     (l.questions || []).forEach((text) => {
@@ -137,7 +143,7 @@ function render() {
     });
     foot.appendChild(del);
 
-    card.append(head, body, foot);
+    card.append(head, gifts, body, foot);
     card.addEventListener("click", () => {
       card.classList.toggle("open");
       if (card.classList.contains("open")) openIds.add(l.id); else openIds.delete(l.id);

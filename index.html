@@ -17,14 +17,81 @@
     <img class="hero-cookie" src="images/gingerbread.svg" alt="진저브레드 쿠키">
     <span class="sign">OPEN</span>
     <h1>Christmas<br>Cookie Atelier</h1>
-    <p class="sub">따뜻한 쿠키 공방에 오신 걸 환영해요.<br>궁금한 것이나 하고 싶은 말을 편지로 남겨 주세요.</p>
-    <button class="btn" data-go="letter">편지 쓰러 들어가기</button>
+    <p class="sub">따뜻한 쿠키 공방에 오신 걸 환영해요.<br>쿠키를 직접 굽고 포장해서, 편지와 함께 보내 주세요.</p>
+    <button class="btn" data-go="dough">쿠키 만들러 들어가기</button>
   </section>
 
-  <!-- (나중에 여기에 '쿠키 만들기', '포장하기' 화면이 들어가요) -->
+  <!-- 2. 반죽과 틀 고르기 -->
+  <section class="screen" id="screen-dough">
+    <ol class="steps" data-step="1"></ol>
+    <h2>반죽과 틀을 골라요</h2>
+    <div class="preview-cookie" id="dough-preview"></div>
+    <div class="picker">
+      <p class="picker-label">반죽</p>
+      <div class="chips" id="dough-chips"></div>
+      <p class="picker-label">쿠키 틀</p>
+      <div class="chips" id="shape-chips"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn ghost" data-go="intro">처음으로</button>
+      <button class="btn green" data-go="decorate">꾸미러 가기</button>
+    </div>
+  </section>
 
-  <!-- 2. 편지 쓰기 -->
+  <!-- 3. 쿠키 꾸미기 -->
+  <section class="screen" id="screen-decorate">
+    <ol class="steps" data-step="2"></ol>
+    <h2>쿠키를 꾸며요</h2>
+    <p class="hint" id="deco-hint">장식을 끌어다 쿠키 위에 올려요. 톡 누르면 돌아가고, 쿠키 밖으로 빼면 지워져요.</p>
+    <div class="stage-wrap">
+      <svg class="stage" id="cookie-stage" viewBox="0 0 200 200"></svg>
+    </div>
+    <div class="toolbar">
+      <div class="seg">
+        <button class="seg-btn active" data-mode="topping">장식</button>
+        <button class="seg-btn" data-mode="pen">아이싱 펜</button>
+      </div>
+      <button class="icon-btn" id="undo" aria-label="되돌리기">↶</button>
+      <button class="icon-btn" id="reset" aria-label="모두 지우기">↺</button>
+    </div>
+    <div class="tray" id="topping-tray"></div>
+    <div class="tray pens" id="pen-tray" hidden></div>
+    <div class="btn-row">
+      <button class="btn ghost" data-go="dough">이전</button>
+      <button class="btn" id="bake">오븐에 굽기</button>
+    </div>
+  </section>
+
+  <!-- 4. 포장하기 -->
+  <section class="screen" id="screen-wrap">
+    <ol class="steps" data-step="3"></ol>
+    <h2 id="wrap-title">상자에 담아요</h2>
+    <div class="stage-wrap">
+      <svg class="stage" id="box-stage" viewBox="0 0 220 220"></svg>
+    </div>
+    <div id="wrap-before">
+      <button class="btn" id="put-in">쿠키를 상자에 담기</button>
+    </div>
+    <div id="wrap-after" hidden>
+      <p class="hint">스티커는 끌어다 상자에 붙여요. 톡 누르면 돌아가고, 밖으로 빼면 떼어져요.</p>
+      <div class="picker">
+        <p class="picker-label">포장지</p>
+        <div class="chips" id="paper-chips"></div>
+        <p class="picker-label">리본</p>
+        <div class="chips" id="ribbon-chips"></div>
+        <p class="picker-label">스티커</p>
+        <div class="tray" id="sticker-tray"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn ghost" id="wrap-back">다시 꾸미기</button>
+        <button class="btn green" data-go="letter">편지 쓰기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 편지 쓰기 -->
   <section class="screen" id="screen-letter">
+    <ol class="steps" data-step="4"></ol>
     <h2>To. 쿠키 공방 주인</h2>
     <div class="letter">
       <div id="questions"></div>
@@ -33,14 +100,18 @@
       <input id="nickname" maxlength="30" placeholder="익명의 쿠키" autocomplete="off">
     </div>
     <div class="btn-row">
-      <button class="btn ghost" data-go="intro">처음으로</button>
+      <button class="btn ghost" data-go="wrap">포장 고치기</button>
       <button class="btn green" id="to-confirm">다 썼어요</button>
     </div>
   </section>
 
-  <!-- 3. 최종 확인 -->
+  <!-- 6. 최종 확인 -->
   <section class="screen" id="screen-confirm">
     <h2>이대로 보낼까요?</h2>
+    <div class="gift-row">
+      <div class="gift-thumb" id="confirm-cookie"></div>
+      <div class="gift-thumb" id="confirm-box"></div>
+    </div>
     <div class="letter">
       <div id="preview"></div>
       <p class="from" id="preview-from"></p>
@@ -51,16 +122,24 @@
     </div>
   </section>
 
-  <!-- 4. 전송 완료 -->
+  <!-- 7. 전송 완료 -->
   <section class="screen" id="screen-done">
-    <img class="envelope" src="images/envelope.svg" alt="날아가는 편지 봉투">
+    <div class="fly-box" id="fly-box"></div>
     <div class="done-text">
-      <h2>편지가 도착했어요!</h2>
+      <h2>쿠키 상자가 도착했어요!</h2>
       <p class="sub">소중한 편지 고마워요.<br>쿠키처럼 따뜻한 연말 보내세요.</p>
-      <button class="btn green" id="again">편지 한 통 더 쓰기</button>
+      <button class="btn green" id="again">쿠키 하나 더 만들기</button>
     </div>
   </section>
 
+  <!-- 오븐 연출 -->
+  <div class="oven" id="oven" hidden>
+    <div class="oven-glow"></div>
+    <div class="oven-cookie" id="oven-cookie"></div>
+    <p>오븐에서 노릇노릇 굽는 중...</p>
+  </div>
+
+  <div class="ghost-item" id="ghost"></div>
   <div class="toast" id="toast"></div>
 
   <script type="module" src="app.js"></script>
