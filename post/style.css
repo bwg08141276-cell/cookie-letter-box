@@ -117,14 +117,16 @@ body {
 .pbtn.plain { background: var(--cream); color: var(--ink); box-shadow: inset -2px -2px 0 var(--cream-dark); }
 
 .title {
-  position: absolute; left: 0; right: 0; top: 76px;
+  position: absolute; left: 50%; top: 52px; transform: translateX(-50%); white-space: nowrap;
+  padding: 4px 8px; background: rgba(14, 20, 36, 0.72); border: 1px solid rgba(232, 180, 74, 0.6);
   text-align: center; font-weight: 700; font-size: 12px; line-height: 16px;
   color: var(--cream);
   text-shadow: 1px 0 var(--deep-red), -1px 0 var(--deep-red), 0 1px var(--deep-red), 0 -1px var(--deep-red), 2px 2px var(--ink);
   letter-spacing: 1px;
 }
 .hint {
-  position: absolute; left: 0; right: 0; bottom: 84px;
+  position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%); white-space: nowrap;
+  padding: 2px 6px; background: rgba(14, 20, 36, 0.72);
   text-align: center; font-family: "Galmuri9", monospace; font-size: 10px;
   color: var(--cream); text-shadow: 1px 1px var(--ink);
   animation: blink 1.2s steps(2) infinite;

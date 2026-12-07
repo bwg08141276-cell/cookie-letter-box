@@ -8,10 +8,13 @@ const SAFE_W = 222, SAFE_H = 360;   // 어떤 기기에서도 보이는 가운�
 // ----- 에셋 목록 (기획서와 같은 이름) -----
 // x, y, w, h는 그림이 없을 때 빈 칸을 그릴 위치예요. 그림이 오면 그림 크기를 써요.
 export const ASSETS = {
-  ext_bg:     { file: "ext_bg.png",     x: 0,   y: 0,   w: 270, h: 480, bg: true },
-  ext_door:   { file: "ext_door.png",   x: 121, y: 300, w: 28,  h: 44, note: "문 스프라이트 시트" },
+  ext_bg:     { file: "ext_bg.png",     x: 0,   y: 0,   w: 270, h: 480, bg: true, hires: true },  // 파일 540×960
+  // 문은 외관 그림 안에 있어요. 아래 위치가 누르는 곳이에요. (문 열림 그림이 생기면 ext_door.png로 덧씌워요)
+  ext_door:   { file: "ext_door.png",   x: 112, y: 258, w: 47,  h: 90, optional: true },
   shop_bg:    { file: "shop_bg.png",    x: 0,   y: 0,   w: 270, h: 480, bg: true },
   desk_bg:    { file: "desk_bg.png",    x: 0,   y: 0,   w: 270, h: 480, bg: true },
+  // 책상 위에서 자는 고양이: 64×44 프레임 2장(숨쉬기)
+  desk_cat:   { file: "desk_cat_64x44_2f.png", x: 190, y: 318, w: 64, h: 44, frames: 2, optional: true },
   // 편지지: 파일은 2배 크기(400×544), 화면에는 200×272로 보여요
   paper_1:    { file: "paper_1.png",    x: 35,  y: 88,  w: 200, h: 272, hires: true },
   paper_2:    { file: "paper_2.png",    x: 35,  y: 88,  w: 200, h: 272, hires: true },
@@ -34,11 +37,11 @@ const PAPERS = {
 
 // 화면마다 쓰는 에셋 (확인 목록에 보여 줘요)
 const SCENE_ASSETS = {
-  exterior: ["ext_bg", "ext_door"],
+  exterior: ["ext_bg"],
   shop: ["shop_bg"],
-  paper: ["desk_bg", "paper_1", "paper_2", "paper_3"],
-  write: ["desk_bg", "paper_1", "paper_2", "paper_3"],
-  envelope: ["desk_bg", "paper_1", "paper_2", "paper_3", "env_insert", "env_seal"],
+  paper: ["desk_bg", "desk_cat", "paper_1", "paper_2", "paper_3"],
+  write: ["desk_bg", "desk_cat", "paper_1", "paper_2", "paper_3"],
+  envelope: ["desk_bg", "desk_cat", "paper_1", "paper_2", "paper_3", "env_insert", "env_seal"],
   street: ["street_bg", "mailbox", "env_small"],
   ending: ["end_bg"],
 };
@@ -243,7 +246,7 @@ function assetChecklist(name, top = 64) {
 
 function placeholderScene(name, title, nextName, nextLabel = "다음") {
   (SCENE_ASSETS[name] || []).forEach((k, idx) => {
-    if (idx === 0 || ASSETS[k].bg) sceneEl.appendChild(asset(k));
+    if (idx === 0 || ASSETS[k].bg || loaded[k]) sceneEl.appendChild(asset(k));
   });
   const box = document.createElement("div");
   box.className = "box";
@@ -258,14 +261,27 @@ function placeholderScene(name, title, nextName, nextLabel = "다음") {
   uiEl.appendChild(bar);
 }
 
+// 자는 고양이 (숨쉬기 애니메이션)
+function addCat(x, y) {
+  if (!loaded.desk_cat) return;
+  const cat = asset("desk_cat", { x, y });
+  cat.style.transform = "scaleX(-1)";  // 머리가 오른쪽(가장자리)으로 보이게
+  sceneEl.appendChild(cat);
+  let f = 0;
+  const t = setInterval(() => {
+    if (!cat.isConnected) return clearInterval(t);
+    f = 1 - f; cat.frame(f);
+  }, 900);
+  return cat;
+}
+
 // ----- 화면들 -----
 const SCENES = {
   // 1. 마을과 가게 외관
   exterior() {
     snowOn = true;
     sceneEl.appendChild(asset("ext_bg"));
-    const door = asset("ext_door");
-    sceneEl.appendChild(door);
+    if (loaded.ext_door) sceneEl.appendChild(asset("ext_door"));
 
     const title = document.createElement("div");
     title.className = "title";
@@ -274,7 +290,7 @@ const SCENES = {
 
     const a = ASSETS.ext_door;
     const hot = document.createElement("div");
-    hot.className = "hot" + (loaded.ext_door ? "" : " outline");
+    hot.className = "hot" + (loaded.ext_bg ? "" : " outline");
     Object.assign(hot.style, { left: a.x - 6 + "px", top: a.y - 6 + "px", width: a.w + 12 + "px", height: a.h + 12 + "px" });
     uiEl.appendChild(hot);
 
@@ -304,8 +320,8 @@ const SCENES = {
     sceneEl.appendChild(asset("shop_bg"));
     // 책상 누르는 곳 (그림이 오면 위치를 맞춰요)
     const hot = document.createElement("div");
-    hot.className = "hot outline";
-    Object.assign(hot.style, { left: "85px", top: "250px", width: "100px", height: "50px" });
+    hot.className = "hot" + (loaded.shop_bg ? "" : " outline");
+    Object.assign(hot.style, { left: "30px", top: "232px", width: "210px", height: "60px" });
     uiEl.appendChild(hot);
     assetChecklist("shop");
     const pick = new Promise((r) => hot.addEventListener("click", () => r("write")));
@@ -321,6 +337,7 @@ const SCENES = {
   // 3. 편지지 고르기
   paper() {
     sceneEl.appendChild(asset("desk_bg"));
+    addCat(182, 318);
     const keys = Object.keys(PAPERS);
     let idx = Math.max(0, keys.indexOf(letter.paper));
 
@@ -388,6 +405,7 @@ const SCENES = {
   // 4. 편지 쓰기
   write() {
     sceneEl.appendChild(asset("desk_bg"));
+    addCat(182, 318);
     const p = PAPERS[letter.paper];
     sceneEl.appendChild(asset(letter.paper));
 
@@ -430,6 +448,7 @@ const SCENES = {
   // 5. 미리보기와 봉투에 담기
   envelope() {
     sceneEl.appendChild(asset("desk_bg"));
+    addCat(182, 280);
     const p = PAPERS[letter.paper];
     const paperWrap = document.createElement("div");
     paperWrap.className = "layer paper-wrap";
