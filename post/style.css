@@ -1,0 +1,143 @@
+/* ===== 글꼴: Galmuri (OFL 무료 한글 픽셀 글꼴, fonts/OFL.md) ===== */
+@font-face { font-family: "Galmuri11"; src: url("fonts/Galmuri11.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Galmuri11"; src: url("fonts/Galmuri11-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Galmuri9"; src: url("fonts/Galmuri9.woff2") format("woff2"); font-display: swap; }
+
+/* ===== 색상 모음 ===== */
+:root {
+  --night: #0E1424;
+  --deep-red: #9E2A2B;
+  --red-dark: #5E1517;
+  --forest: #2C5234;
+  --forest-dark: #18301E;
+  --cream: #F4E9D0;
+  --cream-dark: #CDBB94;
+  --ink: #2A1A12;
+  --gold: #E8B44A;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--night);
+  overflow: hidden;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* ----- 무대: 270×480을 기준으로 game.js가 크기를 맞춰요 ----- */
+#stage {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 270px;
+  height: 480px;
+  transform-origin: center center;
+  overflow: hidden;
+  background: #1A2238;
+  font-family: "Galmuri11", monospace;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--cream);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+#stage img, #stage canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+
+#scene, #ui { position: absolute; inset: 0; }
+#snow { position: absolute; inset: 0; pointer-events: none; }
+#ui { pointer-events: none; }
+#ui > * { pointer-events: auto; }
+
+.layer { position: absolute; }
+.full { left: 0; top: 0; width: 270px; height: 480px; }
+
+/* ----- 그림이 아직 없을 때: 파일 이름 칸 ----- */
+.ph {
+  position: absolute;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border: 1px dashed rgba(244, 233, 208, 0.55);
+  background: repeating-linear-gradient(45deg, rgba(255,255,255,0.05) 0 4px, transparent 4px 8px);
+  font-family: "Galmuri9", monospace; font-size: 10px; line-height: 12px;
+  color: rgba(244, 233, 208, 0.85);
+  text-align: center;
+  overflow: hidden;
+}
+.ph.bg { border: none; background: linear-gradient(#1D2742, #2C3654); }
+.ph b { font-weight: normal; color: var(--gold); }
+
+/* ----- 누를 수 있는 곳 ----- */
+.hot { position: absolute; cursor: pointer; }
+.hot.outline { outline: 1px dashed var(--gold); animation: blink 1s steps(2) infinite; }
+
+/* ----- 손가락 표시 ----- */
+.hand {
+  position: absolute; width: 12px; height: 12px;
+  font-size: 12px; line-height: 12px; color: var(--gold);
+  animation: bounce 0.8s steps(2) infinite;
+  pointer-events: none;
+}
+
+/* ----- 픽셀 상자(대화창, 패널) ----- */
+.box {
+  position: absolute;
+  background: var(--cream);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 0 0 0 2px var(--cream), 0 0 0 4px var(--deep-red), 4px 4px 0 4px rgba(0,0,0,0.35);
+  padding: 8px 10px;
+}
+.dialog { left: 30px; right: 30px; bottom: 76px; min-height: 64px; }
+.dialog .name {
+  position: absolute; top: -14px; left: 8px;
+  background: var(--deep-red); color: var(--cream);
+  padding: 1px 6px; border: 2px solid var(--ink);
+  font-weight: 700;
+}
+.dialog .next { position: absolute; right: 8px; bottom: 4px; animation: blink 0.8s steps(2) infinite; }
+.choices { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+
+/* ----- 픽셀 버튼 ----- */
+.pbtn {
+  appearance: none;
+  font: 700 12px/16px "Galmuri11", monospace;
+  color: var(--cream);
+  background: var(--deep-red);
+  border: 2px solid var(--ink);
+  box-shadow: inset -2px -2px 0 var(--red-dark), inset 2px 2px 0 #C04A42;
+  padding: 4px 10px;
+  cursor: pointer;
+  text-align: left;
+}
+.pbtn:active { box-shadow: inset 2px 2px 0 var(--red-dark); transform: translate(1px, 1px); }
+.pbtn.green { background: var(--forest); box-shadow: inset -2px -2px 0 var(--forest-dark), inset 2px 2px 0 #437A4E; }
+.pbtn.plain { background: var(--cream); color: var(--ink); box-shadow: inset -2px -2px 0 var(--cream-dark); }
+
+.title {
+  position: absolute; left: 0; right: 0; top: 76px;
+  text-align: center; font-weight: 700; font-size: 12px; line-height: 16px;
+  color: var(--cream);
+  text-shadow: 1px 0 var(--deep-red), -1px 0 var(--deep-red), 0 1px var(--deep-red), 0 -1px var(--deep-red), 2px 2px var(--ink);
+  letter-spacing: 1px;
+}
+.hint {
+  position: absolute; left: 0; right: 0; bottom: 84px;
+  text-align: center; font-family: "Galmuri9", monospace; font-size: 10px;
+  color: var(--cream); text-shadow: 1px 1px var(--ink);
+  animation: blink 1.2s steps(2) infinite;
+}
+.panel-list { font-family: "Galmuri9", monospace; font-size: 10px; line-height: 13px; }
+.panel-list li { list-style: none; }
+.panel-list .ok { color: var(--forest); }
+.panel-list .no { color: var(--deep-red); }
+.bottom-bar { position: absolute; left: 30px; right: 30px; bottom: 76px; display: flex; justify-content: space-between; gap: 8px; }
+
+/* ----- 화면 전환: 계단식으로 어두워졌다 밝아져요 ----- */
+#fade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 0.36s steps(4); }
+#fade.on { opacity: 1; pointer-events: auto; }
+
+@keyframes blink { 50% { opacity: 0.35; } }
+@keyframes bounce { 50% { transform: translateY(-3px); } }
