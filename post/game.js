@@ -8,22 +8,28 @@ const SAFE_W = 222, SAFE_H = 360;   // 어떤 기기에서도 보이는 가운�
 // ----- 에셋 목록 (기획서와 같은 이름) -----
 // x, y, w, h는 그림이 없을 때 빈 칸을 그릴 위치예요. 그림이 오면 그림 크기를 써요.
 export const ASSETS = {
-  ext_bg:        { file: "ext_bg.png",        x: 0,   y: 0,   w: 270, h: 480, bg: true },
-  ext_door:      { file: "ext_door.png",      x: 121, y: 300, w: 28,  h: 44, note: "문 스프라이트 시트" },
-  shop_bg:       { file: "shop_bg.png",       x: 0,   y: 0,   w: 270, h: 480, bg: true },
-  desk_bg:       { file: "desk_bg.png",       x: 0,   y: 0,   w: 270, h: 480, bg: true },
-  paper_1:       { file: "paper_1.png",       x: 35,  y: 90,  w: 200, h: 280 },
-  paper_2:       { file: "paper_2.png",       x: 35,  y: 90,  w: 200, h: 280 },
-  paper_3:       { file: "paper_3.png",       x: 35,  y: 90,  w: 200, h: 280 },
-  letter_folded: { file: "letter_folded.png", x: 85,  y: 205, w: 100, h: 70 },
-  env_back:      { file: "env_back.png",      x: 75,  y: 180, w: 120, h: 120 },
-  env_front:     { file: "env_front.png",     x: 75,  y: 180, w: 120, h: 120 },
-  env_closed:    { file: "env_closed.png",    x: 75,  y: 180, w: 120, h: 120 },
-  env_seal:      { file: "env_seal.png",      x: 127, y: 232, w: 16,  h: 16 },
-  street_bg:     { file: "street_bg.png",     x: 0,   y: 0,   w: 270, h: 480, bg: true },
-  mailbox:       { file: "mailbox.png",       x: 105, y: 170, w: 60,  h: 110 },
-  env_small:     { file: "env_small.png",     x: 115, y: 330, w: 40,  h: 28 },
-  end_bg:        { file: "end_bg.png",        x: 0,   y: 0,   w: 270, h: 480, bg: true, optional: true },
+  ext_bg:     { file: "ext_bg.png",     x: 0,   y: 0,   w: 270, h: 480, bg: true },
+  ext_door:   { file: "ext_door.png",   x: 121, y: 300, w: 28,  h: 44, note: "문 스프라이트 시트" },
+  shop_bg:    { file: "shop_bg.png",    x: 0,   y: 0,   w: 270, h: 480, bg: true },
+  desk_bg:    { file: "desk_bg.png",    x: 0,   y: 0,   w: 270, h: 480, bg: true },
+  // 편지지: 파일은 2배 크기(400×544), 화면에는 200×272로 보여요
+  paper_1:    { file: "paper_1.png",    x: 35,  y: 88,  w: 200, h: 272, hires: true },
+  paper_2:    { file: "paper_2.png",    x: 35,  y: 88,  w: 200, h: 272, hires: true },
+  paper_3:    { file: "paper_3.png",    x: 35,  y: 88,  w: 200, h: 272, hires: true },
+  // 봉투 담기 애니메이션: 280×340 프레임 5장(열림 → 편지 위 → 편지 안 → 닫힘 → 봉인), 화면에는 140×170
+  env_insert: { file: "env_insert_280x340_5f.png", x: 65, y: 150, w: 140, h: 170, hires: true, frames: 5 },
+  env_seal:   { file: "env_seal.png",   x: 123, y: 262, w: 24,  h: 24,  hires: true },
+  env_small:  { file: "env_small.png",  x: 113, y: 330, w: 44,  h: 33,  hires: true },
+  street_bg:  { file: "street_bg.png",  x: 0,   y: 0,   w: 270, h: 480, bg: true },
+  mailbox:    { file: "mailbox.png",    x: 105, y: 170, w: 60,  h: 110 },
+  end_bg:     { file: "end_bg.png",     x: 0,   y: 0,   w: 270, h: 480, bg: true, optional: true },
+};
+
+// 편지지마다 글씨 쓰는 칸 (편지지 안에서의 위치, 줄 간격은 편지지에 그려진 줄에 맞췄어요)
+const PAPERS = {
+  paper_1: { name: "리본",   text: { x: 28, y: 54, w: 144, h: 140, line: 20 } },
+  paper_2: { name: "숲속",   text: { x: 34, y: 52, w: 138, h: 160, line: 20 } },
+  paper_3: { name: "체크",   text: { x: 36, y: 74, w: 138, h: 146, line: 18.2 } },
 };
 
 // 화면마다 쓰는 에셋 (확인 목록에 보여 줘요)
@@ -31,8 +37,8 @@ const SCENE_ASSETS = {
   exterior: ["ext_bg", "ext_door"],
   shop: ["shop_bg"],
   paper: ["desk_bg", "paper_1", "paper_2", "paper_3"],
-  write: ["desk_bg", "paper_1"],
-  envelope: ["desk_bg", "letter_folded", "env_back", "env_front", "env_closed", "env_seal"],
+  write: ["desk_bg", "paper_1", "paper_2", "paper_3"],
+  envelope: ["desk_bg", "paper_1", "paper_2", "paper_3", "env_insert", "env_seal"],
   street: ["street_bg", "mailbox", "env_small"],
   ending: ["end_bg"],
 };
@@ -54,14 +60,27 @@ function asset(key, opts = {}) {
   const a = ASSETS[key];
   const img = loaded[key];
   const x = opts.x ?? a.x, y = opts.y ?? a.y;
+  if (img && a.frames) {
+    // 스프라이트 시트: 한 프레임만 보이게 하고 frame(i)로 바꿔요
+    const el = document.createElement("div");
+    el.className = "layer sprite" + (a.hires ? " hires" : "");
+    Object.assign(el.style, {
+      left: x + "px", top: y + "px", width: a.w + "px", height: a.h + "px",
+      backgroundImage: `url(${img.src})`, backgroundSize: `${a.w * a.frames}px ${a.h}px`,
+    });
+    el.frame = (i) => { el.style.backgroundPosition = `${-i * a.w}px 0`; };
+    el.frame(0);
+    return el;
+  }
   if (img) {
     const el = document.createElement("img");
     el.src = img.src;
     el.className = "layer";
     el.style.left = x + "px";
     el.style.top = y + "px";
-    el.style.width = img.naturalWidth + "px";
-    el.style.height = img.naturalHeight + "px";
+    el.style.width = (a.hires ? a.w : img.naturalWidth) + "px";
+    el.style.height = (a.hires ? a.h : img.naturalHeight) + "px";
+    if (a.hires) el.classList.add("hires");
     el.draggable = false;
     return el;
   }
@@ -82,7 +101,14 @@ function fit() {
   s = Math.min(s, vw / SAFE_W, vh / SAFE_H);
   stage.style.transform = `translate(-50%, -50%) scale(${s})`;
 }
-window.addEventListener("resize", fit);
+let lastW = window.innerWidth;
+window.addEventListener("resize", () => {
+  // 키보드가 올라와 높이만 줄어들 때는 화면 크기를 그대로 둬요
+  const typing = ["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName);
+  if (typing && window.innerWidth === lastW) return;
+  lastW = window.innerWidth;
+  fit();
+});
 fit();
 
 // ----- 눈 (픽셀 알갱이) -----
@@ -110,6 +136,33 @@ function snowLoop() {
   requestAnimationFrame(snowLoop);
 }
 snowLoop();
+
+// ----- 지금 쓰고 있는 편지 -----
+const letter = { paper: "paper_1", title: "", name: "", body: "" };
+
+// ----- 아래 버튼 줄 -----
+function bottomBar(btns) {
+  const bar = document.createElement("div");
+  bar.className = "bottom-bar";
+  btns.forEach((b) => {
+    const el = document.createElement("button");
+    el.className = "pbtn " + (b.cls || "");
+    el.textContent = b.label;
+    el.onclick = b.fn;
+    bar.appendChild(el);
+  });
+  uiEl.appendChild(bar);
+  return bar;
+}
+
+// ----- 짧은 알림 -----
+function say(msg) {
+  const t = document.createElement("div");
+  t.className = "box toast";
+  t.textContent = msg;
+  uiEl.appendChild(t);
+  setTimeout(() => t.remove(), 2200);
+}
 
 // ----- 화면 전환 -----
 const sceneEl = document.getElementById("scene");
@@ -265,10 +318,174 @@ const SCENES = {
     go("paper");
   },
 
-  // 3~8: 다음 단계에서 하나씩 만들어요
-  paper()    { placeholderScene("paper", "3. 편지지 고르기", "write"); },
-  write()    { placeholderScene("write", "4. 편지 쓰기", "envelope"); },
-  envelope() { placeholderScene("envelope", "5. 미리보기와 봉투에 담기", "street"); },
+  // 3. 편지지 고르기
+  paper() {
+    sceneEl.appendChild(asset("desk_bg"));
+    const keys = Object.keys(PAPERS);
+    let idx = Math.max(0, keys.indexOf(letter.paper));
+
+    const big = document.createElement("div");
+    big.className = "layer";
+    Object.assign(big.style, { left: "55px", top: "92px", width: "160px", height: "218px" });
+    sceneEl.appendChild(big);
+
+    const label = document.createElement("div");
+    label.className = "label-tag";
+    label.style.top = "316px";
+    uiEl.appendChild(label);
+
+    const thumbs = document.createElement("div");
+    thumbs.className = "thumbs";
+    uiEl.appendChild(thumbs);
+
+    const draw = () => {
+      const k = keys[idx];
+      big.innerHTML = "";
+      const el = asset(k, { x: 0, y: 0 });
+      el.style.width = "160px"; el.style.height = "218px";
+      big.appendChild(el);
+      label.textContent = `${PAPERS[k].name} 편지지 (${idx + 1}/${keys.length})`;
+      thumbs.innerHTML = "";
+      keys.forEach((kk, i) => {
+        const t = document.createElement("button");
+        t.className = "thumb" + (i === idx ? " on" : "");
+        const im = asset(kk, { x: 0, y: 0 });
+        im.style.width = "34px"; im.style.height = "46px"; im.style.position = "static";
+        t.appendChild(im);
+        t.onclick = () => { idx = i; draw(); };
+        thumbs.appendChild(t);
+      });
+    };
+    const prev = document.createElement("button");
+    prev.className = "pbtn plain arrow"; prev.textContent = "◀"; prev.style.left = "28px";
+    const next = document.createElement("button");
+    next.className = "pbtn plain arrow"; next.textContent = "▶"; next.style.left = "222px";
+    prev.onclick = () => { idx = (idx + keys.length - 1) % keys.length; draw(); };
+    next.onclick = () => { idx = (idx + 1) % keys.length; draw(); };
+    uiEl.append(prev, next);
+
+    // 좌우로 밀어서 넘기기
+    let sx = null;
+    big.style.pointerEvents = "auto";
+    sceneEl.addEventListener("pointerdown", (e) => { sx = e.clientX; });
+    sceneEl.addEventListener("pointerup", (e) => {
+      if (sx === null) return;
+      const dx = e.clientX - sx; sx = null;
+      if (Math.abs(dx) > 30) (dx < 0 ? next : prev).click();
+    });
+
+    const head = document.createElement("div");
+    head.className = "box head"; head.textContent = "편지지를 골라 주세요";
+    uiEl.appendChild(head);
+
+    bottomBar([
+      { label: "뒤로", cls: "plain", fn: () => go("shop") },
+      { label: "이걸로 쓸게요 ▶", cls: "green", fn: () => { letter.paper = keys[idx]; go("write"); } },
+    ]);
+    draw();
+  },
+
+  // 4. 편지 쓰기
+  write() {
+    sceneEl.appendChild(asset("desk_bg"));
+    const p = PAPERS[letter.paper];
+    sceneEl.appendChild(asset(letter.paper));
+
+    const title = document.createElement("input");
+    title.className = "pinput"; title.maxLength = 60; title.placeholder = "제목 (선택)";
+    title.value = letter.title;
+    Object.assign(title.style, { left: "30px", top: "60px", width: "210px" });
+
+    const body = document.createElement("textarea");
+    body.className = "paper-text"; body.maxLength = 3000;
+    body.placeholder = "하고 싶은 말이나 질문을 자유롭게 적어 주세요.";
+    body.value = letter.body;
+    Object.assign(body.style, {
+      left: 35 + p.text.x + "px", top: 88 + p.text.y + "px",
+      width: p.text.w + "px", height: p.text.h + "px", lineHeight: p.text.line + "px",
+    });
+
+    const count = document.createElement("div");
+    count.className = "count";
+    const upd = () => { count.textContent = `${body.value.length} / 3000`; };
+    body.addEventListener("input", upd); upd();
+
+    const from = document.createElement("input");
+    from.className = "pinput"; from.maxLength = 30; from.placeholder = "From. 이름 (비우면 익명)";
+    from.value = letter.name;
+    Object.assign(from.style, { left: "30px", top: "364px", width: "210px" });
+
+    uiEl.append(title, body, count, from);
+    const save = () => { letter.title = title.value.trim(); letter.body = body.value; letter.name = from.value.trim(); };
+    bottomBar([
+      { label: "편지지 바꾸기", cls: "plain", fn: () => { save(); go("paper"); } },
+      { label: "미리보기 ▶", cls: "green", fn: () => {
+        save();
+        if (!letter.body.trim()) { say("편지 내용을 한 줄 이상 적어 주세요"); body.focus(); return; }
+        go("envelope");
+      } },
+    ]);
+  },
+
+  // 5. 미리보기와 봉투에 담기
+  envelope() {
+    sceneEl.appendChild(asset("desk_bg"));
+    const p = PAPERS[letter.paper];
+    const paperWrap = document.createElement("div");
+    paperWrap.className = "layer paper-wrap";
+    Object.assign(paperWrap.style, { left: "35px", top: "88px", width: "200px", height: "272px" });
+    paperWrap.appendChild(asset(letter.paper, { x: 0, y: 0 }));
+    const text = document.createElement("div");
+    text.className = "paper-text read";
+    text.textContent = letter.body;
+    Object.assign(text.style, { left: p.text.x + "px", top: p.text.y + "px", width: p.text.w + "px", height: p.text.h + "px", lineHeight: p.text.line + "px" });
+    paperWrap.appendChild(text);
+    sceneEl.appendChild(paperWrap);
+
+    const head = document.createElement("div");
+    head.className = "box head";
+    head.textContent = letter.title || "제목 없는 편지";
+    const from = document.createElement("div");
+    from.className = "label-tag"; from.style.top = "366px";
+    from.textContent = "From. " + (letter.name || "익명");
+    uiEl.append(head, from);
+
+    const env = asset("env_insert");
+    env.style.opacity = "0";
+    sceneEl.appendChild(env);
+
+    const bar = bottomBar([
+      { label: "고치기", cls: "plain", fn: () => go("write") },
+      { label: "봉투에 담기 ▶", cls: "", fn: async () => {
+        bar.remove(); head.remove(); from.remove();
+        // 편지를 접어 봉투 쪽으로
+        env.style.transition = "opacity 0.3s steps(3)";
+        env.style.opacity = "1";
+        paperWrap.classList.add("fold");
+        const f = env.frame || (() => {});
+        f(0);
+        await wait(650);
+        paperWrap.remove();
+        f(1); await wait(300);
+        f(2); await wait(300);
+        f(3); await wait(450);
+        // 밀랍 직인 쿵
+        const seal = asset("env_seal");
+        seal.classList.add("seal-drop");
+        sceneEl.appendChild(seal);
+        await wait(420);
+        f(4); seal.remove();
+        await wait(500);
+        await dialog({
+          lines: ["편지를 봉투에 담고 밀랍으로 봉인했어요.", "이제 가게 밖 빨간 우체통에 넣으러 가요."],
+          choices: [{ label: "우체통으로 가기", value: 1 }],
+        });
+        go("street");
+      } },
+    ]);
+  },
+
+  // 6~8: 다음 단계에서 만들어요
   street()   { placeholderScene("street", "6~7. 우체통에 넣기", "ending"); },
   ending()   { placeholderScene("ending", "8. 전송 완료와 엔딩", "shop", "한 통 더 쓰기"); },
 };
