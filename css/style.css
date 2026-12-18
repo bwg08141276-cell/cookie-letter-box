@@ -487,3 +487,9 @@ button { cursor: pointer; }
 .me-show { min-height: 30px; }
 .me-show b { flex: 1; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .me-saved { margin-left: 4px; color: #2fae6a; }
+
+/* 닷지♡ 프로필 사진 */
+.av-img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; border-radius: inherit; }
+.av:has(.av-img), .hompy-pic { overflow: visible; padding: 0; background: #7d7a98; }
+.av .av-img { border-radius: 8px; }
+.hompy-pic .av-img { border-radius: 4px; }

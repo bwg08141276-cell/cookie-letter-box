@@ -63,8 +63,9 @@ $('st-signal').innerHTML = pix('signal', 2);
 $('st-battery').innerHTML = pix('battery', 2);
 $('logo-pix').innerHTML = pix('cloud', 2);
 $('me-pix').innerHTML = pix('heart', 3);
-$('owner-pix').insertAdjacentHTML('afterbegin', pix('cloud', 2));
-$('chat-pix').insertAdjacentHTML('afterbegin', pix('cloud', 1));
+const ownerImg = () => `<img class="av-img" src="${CONFIG.ownerPhoto}" alt="">`;
+$('owner-pix').insertAdjacentHTML('afterbegin', ownerImg());
+$('chat-pix').insertAdjacentHTML('afterbegin', ownerImg());
 $('back-btn').innerHTML = pix('back', 3);
 const drawSound = () => {
   const svg = pix(store.sound ? 'soundOn' : 'soundOff', 3);
@@ -172,7 +173,7 @@ function sysLine(text) { log.append(el('p', 'sys', text)); }
 function inRow(text) {
   const row = el('div', 'row row-in');
   const av = el('span', 'av');
-  av.innerHTML = pix('cloud', 1);
+  av.innerHTML = ownerImg();
   const col = el('div', 'col');
   col.append(el('span', 'who', CONFIG.owner), el('p', 'bub', text));
   row.append(av, col);
@@ -323,7 +324,7 @@ $('composer').addEventListener('submit', async (e) => {
 // ===== 미니홈피 카드 =====
 const MOODS = { 설렘: '♡', 행복: '☀', 졸림: 'z z', 바쁨: '!!', 우울: '☂', 신남: '♪' };
 $('hompy-title').textContent = `${CONFIG.owner}'s ROOM`;
-$('hompy-pic').innerHTML = pix('cloud', 4);
+$('hompy-pic').innerHTML = ownerImg();
 $('mood').textContent = `${MOODS[CONFIG.mood] || '♡'} ${CONFIG.mood}`;
 $('hompy-intro').textContent = CONFIG.ownerMood;
 $('hompy-chat').addEventListener('click', () => { sfx.open(); showChat(); });
