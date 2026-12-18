@@ -54,7 +54,12 @@
           <div class="notice-track"><p class="notice-text" id="notice-text"></p></div>
         </div>
 
-        <div class="list-body">
+        <nav class="tabs" role="tablist">
+          <button class="tab on" type="button" role="tab" data-tab="friends" aria-selected="true">친구</button>
+          <button class="tab" type="button" role="tab" data-tab="qna" aria-selected="false">Q&amp;A 다이어리 <span class="new" id="qna-new" hidden>NEW</span></button>
+        </nav>
+
+        <div class="list-body" id="tab-friends">
           <!-- 미니홈피 카드 -->
           <section class="hompy">
             <header class="hompy-head">
@@ -119,6 +124,12 @@
 
           <p class="greet" id="greet"></p>
           <p class="visit" id="visit"></p>
+        </div>
+
+        <div class="list-body qna-body" id="tab-qna" hidden>
+          <div class="diary-head"><b id="diary-title"></b><span id="qna-count"></span></div>
+          <div class="pages" id="qna-list"><p class="qna-empty">불러오는 중…</p></div>
+          <p class="end" id="qna-end" hidden>― 여기까지 읽었어요 ―</p>
         </div>
 
         <footer class="list-foot">눌러서 대화창 열기 · 쪽지는 닷지♡만 볼 수 있어요</footer>

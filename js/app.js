@@ -3,7 +3,7 @@ import { CONFIG, EMOTES } from './config.js';
 import { pix } from './pixels.js';
 import { bgm } from './bgm.js';
 import { todayFortune, drawFortune, todayKey } from './fortune.js';
-import { countVisit, loadFootprints, addFootprint } from './live.js';
+import { countVisit, loadFootprints, addFootprint, loadQna } from './live.js';
 
 const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -416,5 +416,49 @@ $('foot-btn').addEventListener('click', async () => {
     $('foot-btn').textContent = '다시 남기기';
   }
 });
+
+// ===== 탭: 친구 / Q&A 다이어리 =====
+$('diary-title').textContent = `${CONFIG.owner}'s Q&A DIARY`;
+let qnaLoaded = false;
+function renderQna(list) {
+  const box = $('qna-list');
+  box.textContent = '';
+  $('qna-count').textContent = `전체 ${list.length}개`;
+  if (!list.length) { box.append(el('p', 'qna-empty', '아직 공개된 답장이 없어요. 곧 채워질 거예요!')); return; }
+  list.forEach((x, i) => {
+    const card = el('article', 'page-card');
+    const head = el('header', 'pc-head');
+    head.append(el('b', '', 'Q&A'), el('span', 'pc-no', `No.${list.length - i}`));
+    const q = el('p', 'pc-q');
+    q.append(el('span', 'lbl', 'Q.'), document.createTextNode(x.q), el('span', 'pc-from', `from. ${x.from || '익명'}`));
+    const a = el('div', 'pc-a');
+    a.innerHTML = `<span class="av">${ownerImg()}</span>`;
+    const ap = el('p');
+    ap.append(el('span', 'lbl', 'A.'), document.createTextNode(x.a), el('small', '', `${CONFIG.owner}의 답장`));
+    a.append(ap);
+    card.append(head, q, a);
+    box.append(card);
+  });
+  $('qna-end').hidden = false;
+  if (list.length > (store.qnaSeen || 0)) $('qna-new').hidden = false;
+}
+function loadDiary() {
+  loadQna()
+    .then((list) => { qnaLoaded = true; renderQna(list); window.__qnaCount = list.length; })
+    .catch((err) => { console.warn(err); $('qna-list').innerHTML = '<p class="qna-empty">답장을 불러오지 못했어요.</p>'; });
+}
+loadDiary();
+document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
+  const k = t.dataset.tab;
+  document.querySelectorAll('.tab').forEach((b) => { b.classList.toggle('on', b === t); b.setAttribute('aria-selected', String(b === t)); });
+  $('tab-friends').hidden = k !== 'friends';
+  $('tab-qna').hidden = k !== 'qna';
+  sfx.tap();
+  if (k === 'qna') {
+    if (!qnaLoaded) loadDiary();
+    $('qna-new').hidden = true;
+    if (window.__qnaCount != null) { store.qnaSeen = window.__qnaCount; save(); }
+  }
+}));
 
 showList();

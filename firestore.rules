@@ -51,6 +51,16 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // 공개 Q&A 다이어리: 누구나 보기, 관리자만 쓰기·고치기·내리기
+    match /qna/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(["q", "from", "a", "publishedAt"])
+        && request.resource.data.q is string && request.resource.data.a is string
+        && request.resource.data.a.size() <= 1000;
+      allow delete: if isAdmin();
+    }
+
     // 예전 쿠키 질문함 편지: 새로 받지 않고, 관리자만 보거나 지울 수 있어요
     match /letters/{letterId} {
       allow read, delete: if isAdmin();

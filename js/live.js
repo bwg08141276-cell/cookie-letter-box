@@ -42,3 +42,11 @@ export async function addFootprint(nick) {
   const { db, fs } = await load();
   await fs.addDoc(fs.collection(db, 'footprints'), { nick, createdAt: fs.serverTimestamp() });
 }
+
+// 공개된 Q&A: 최신 것부터 100개까지
+export async function loadQna() {
+  const { db, fs } = await load();
+  const q = fs.query(fs.collection(db, 'qna'), fs.orderBy('publishedAt', 'desc'), fs.limit(100));
+  const snap = await fs.getDocs(q);
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
