@@ -1,5 +1,5 @@
 // ===== Puffy Buddy: 친구 목록, 대화창, 쪽지 보내기 =====
-import { CONFIG, EMOTES } from './config.js';
+import { CONFIG, EMOTES, GREETING } from './config.js';
 import { pix } from './pixels.js';
 import { bgm } from './bgm.js';
 import { todayFortune, drawFortune, todayKey } from './fortune.js';
@@ -171,14 +171,18 @@ function el(tag, cls, text) {
 }
 function sysLine(text) { log.append(el('p', 'sys', text)); }
 
-function inRow(text) {
-  const row = el('div', 'row row-in');
-  const av = el('span', 'av');
-  av.innerHTML = ownerImg();
+// 닷지♡ 말풍선. 이어지는 말풍선은 프로필 없이 붙어요
+function inRow(text, first = true) {
+  const row = el('div', `row row-in${first ? '' : ' cont'}`);
+  const av = el('span', first ? 'av' : 'av-space');
+  if (first) av.innerHTML = ownerImg();
   const col = el('div', 'col');
-  col.append(el('span', 'who', CONFIG.owner), el('p', 'bub', text));
+  if (first) col.append(el('span', 'who', CONFIG.owner));
+  const bub = el('p', 'bub', text);
+  col.append(bub);
   row.append(av, col);
   log.append(row);
+  return { row, bub };
 }
 function outRow(item, state = 'ok') {
   const row = el('div', 'row row-out');
@@ -197,12 +201,35 @@ function outRow(item, state = 'ok') {
 }
 const scrollEnd = () => { log.scrollTop = log.scrollHeight; };
 
-function renderLog() {
+let logToken = 0;
+async function renderLog() {
+  const token = ++logToken;
   log.textContent = '';
   const first = store.sent.length ? new Date(store.sent[store.sent.length - 1].at) : new Date();
   sysLine(`${fmtDate(first)} · ${CONFIG.owner}님과 대화를 시작했어요`);
   sysLine(`쪽지는 ${CONFIG.owner}만 볼 수 있어요`);
-  inRow(CONFIG.ownerMood);
+  if (store.greeted) {
+    GREETING.forEach((t, i) => inRow(t, i === 0));
+  } else {
+    // 처음 열면 한 줄씩 입력하는 것처럼 보내요
+    for (let i = 0; i < GREETING.length; i++) {
+      const typing = inRow('', i === 0);
+      typing.bub.classList.add('typing');
+      typing.bub.innerHTML = '<i></i><i></i><i></i>';
+      scrollEnd();
+      await wait(Math.min(1500, 450 + len(GREETING[i]) * 28));
+      if (token !== logToken) return;
+      typing.bub.classList.remove('typing');
+      typing.bub.textContent = GREETING[i];
+      typing.row.classList.add('arrive');
+      bloop(620, 900, 0.07, 0.06);
+      scrollEnd();
+      await wait(260);
+      if (token !== logToken) return;
+    }
+    store.greeted = true;
+    save();
+  }
   [...store.sent].reverse().forEach((s) => outRow(s));
   requestAnimationFrame(scrollEnd);
 }
