@@ -63,7 +63,7 @@ function render() {
         <p class="note-text">${esc(n.text)}</p>
       </button>
       <div class="note-foot">
-        <p class="pub-state">${published.has(n.id) ? '<b class="on">● 다이어리에 공개 중</b>' : '○ 아직 비공개'}</p>
+        <p class="pub-state">${published.has(n.id) ? '<b class="on">● 답장 노트에 공개 중</b>' : '○ 아직 비공개'}</p>
         <textarea class="answer" data-answer placeholder="답장을 적어 주세요" maxlength="1000">${esc(drafts[n.id] ?? published.get(n.id)?.a ?? '')}</textarea>
         <div class="foot-btns">
           <button class="pbtn small" type="button" data-del>쪽지 지우기</button>
@@ -96,12 +96,12 @@ $('list').addEventListener('click', async (e) => {
       delete drafts[id];
       await loadPublished();
       render();
-      alert('Q&A 다이어리에 공개했어요!');
+      alert('답장 노트에 공개했어요!');
     } catch (err) { console.error(err); alert('공개하지 못했어요. 보안 규칙을 게시했는지 확인해 주세요.'); }
     return;
   }
   if (e.target.closest('[data-unpub]')) {
-    if (!confirm('다이어리에서 내릴까요? 쪽지는 그대로 남아요.')) return;
+    if (!confirm('답장 노트에서 내릴까요? 쪽지는 그대로 남아요.')) return;
     await deleteDoc(doc(db, 'qna', id)).catch((err) => { console.error(err); alert('내리지 못했어요.'); });
     await loadPublished();
     render();

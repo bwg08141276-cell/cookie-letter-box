@@ -417,8 +417,8 @@ $('foot-btn').addEventListener('click', async () => {
   }
 });
 
-// ===== 탭: 친구 / Q&A 다이어리 =====
-$('diary-title').textContent = `${CONFIG.owner}'s Q&A DIARY`;
+// ===== 탭: 친구 / 답장 노트 =====
+$('diary-title').textContent = `${CONFIG.owner}의 답장 노트`;
 let qnaLoaded = false;
 function renderQna(list) {
   const box = $('qna-list');
