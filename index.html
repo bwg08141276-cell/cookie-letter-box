@@ -20,8 +20,30 @@
         <span class="st-right"><span id="st-clock">--:--</span><span id="st-battery"></span></span>
       </header>
 
+      <!-- ===== 접속 화면 ===== -->
+      <section class="page splash" id="page-login">
+        <div class="splash-sky" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="splash-logo" id="splash-logo"></div>
+        <h1 class="splash-title">Puffy Buddy</h1>
+        <p class="splash-ver">ver 2.0 · since 2002</p>
+
+        <form class="login-box" id="login-form" autocomplete="off">
+          <label class="login-label" for="login-nick">대화명</label>
+          <input class="login-input" id="login-nick" type="text" placeholder="비워 두면 익명" enterkeyhint="go">
+          <label class="login-check"><input type="checkbox" id="auto-login"> 다음부터 바로 접속</label>
+          <button class="login-btn" type="submit" id="login-btn">접속하기</button>
+        </form>
+
+        <div class="connecting" id="connecting" hidden>
+          <p class="conn-text" id="conn-text">서버에 접속하는 중</p>
+          <div class="conn-bar"><span id="conn-fill"></span></div>
+        </div>
+
+        <p class="splash-foot">© Puffy Buddy · 닷지♡의 쪽지함</p>
+      </section>
+
       <!-- ===== 친구 목록 (첫 화면) ===== -->
-      <section class="page" id="page-list">
+      <section class="page" id="page-list" hidden>
         <header class="appbar">
           <span class="appbar-logo" id="logo-pix"></span>
           <h1 class="appbar-title">Puffy Buddy</h1>

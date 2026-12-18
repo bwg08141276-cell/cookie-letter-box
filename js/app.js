@@ -136,6 +136,7 @@ function sentBadge() {
 
 // ===== 화면 이동 =====
 function showList() {
+  $('page-login').hidden = true;
   $('page-chat').hidden = true;
   $('page-list').hidden = false;
   $('greet').textContent = greeting();
@@ -461,4 +462,39 @@ document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () 
   }
 }));
 
-showList();
+// ===== 접속 화면 =====
+$('splash-logo').innerHTML = pix('cloud', 5);
+$('login-nick').maxLength = CONFIG.nickMax;
+$('login-nick').value = store.nick;
+$('auto-login').checked = !!store.autoLogin;
+const CONN = ['서버에 접속하는 중', '친구 목록 불러오는 중', `${CONFIG.owner}님 찾는 중`];
+async function connect() {
+  $('login-form').hidden = true;
+  $('connecting').hidden = false;
+  const t = $('conn-text');
+  for (let i = 0; i < CONN.length; i++) {
+    t.textContent = CONN[i];
+    $('conn-fill').style.width = `${((i + 1) / (CONN.length + 1)) * 100}%`;
+    bloop(500 + i * 120, 700 + i * 160, 0.08, 0.06);
+    await wait(store.autoLogin ? 380 : 520);
+  }
+  $('conn-fill').style.width = '100%';
+  t.textContent = '접속 완료!';
+  t.classList.add('done');
+  sfx.open();
+  await wait(450);
+  $('page-login').classList.add('leaving');
+  await wait(380);
+  $('page-login').hidden = true;
+  showList();
+}
+$('login-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  store.nick = $('login-nick').value.trim().slice(0, CONFIG.nickMax);
+  store.autoLogin = $('auto-login').checked;
+  save();
+  showNick(!store.nick);
+  $('login-nick').blur();
+  connect();
+});
+if (store.autoLogin) connect();
