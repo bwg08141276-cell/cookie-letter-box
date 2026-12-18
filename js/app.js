@@ -78,7 +78,7 @@ drawSound();
 $('owner-name').textContent = CONFIG.owner;
 $('owner-mood').textContent = CONFIG.ownerMood;
 $('chat-name').textContent = CONFIG.owner;
-$('notice-text').textContent = `${CONFIG.todayLine}   ♡   ${CONFIG.todayLine}`;
+$('notice-text').textContent = CONFIG.todayLine;
 $('visit').textContent = store.visits === 1 ? '처음 와 줬네요, 반가워요 ♡' : `${store.visits}번째 놀러 왔어요 ♡`;
 $('msg').placeholder = `${CONFIG.owner}에게 쪽지 쓰기…`;
 
