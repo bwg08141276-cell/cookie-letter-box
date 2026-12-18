@@ -32,8 +32,15 @@
         <div class="me">
           <span class="av av-me" id="me-pix"></span>
           <div class="me-text">
-            <label class="me-label" for="nick">내 대화명</label>
-            <input class="me-input" id="nick" type="text" placeholder="익명" autocomplete="off">
+            <label class="me-label" for="nick">내 대화명 <span class="me-saved" id="nick-msg"></span></label>
+            <form class="me-form" id="nick-form" autocomplete="off">
+              <input class="me-input" id="nick" type="text" placeholder="이름을 적어 주세요" enterkeyhint="done">
+              <button class="me-ok" type="submit" id="nick-ok">확인</button>
+            </form>
+            <div class="me-show" id="nick-show" hidden>
+              <b id="nick-name"></b>
+              <button class="me-edit" type="button" id="nick-edit">바꾸기</button>
+            </div>
           </div>
           <div class="me-clock">
             <b id="big-time">--:--</b>

@@ -467,3 +467,23 @@ button { cursor: pointer; }
 .bgm-disc i { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 2px solid var(--ink); background: radial-gradient(circle, #fff 0 3px, var(--ink) 3px 4px, transparent 4px), conic-gradient(#cfe9ff, #ffd6e8, #d6fff2, #cfe9ff); }
 .bgm.is-playing .bgm-disc i { animation: spin 2s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* 대화명 확인 */
+.me-form, .me-show { display: flex; align-items: center; gap: 4px; }
+.me-form .me-input { flex: 1; }
+.me-ok, .me-edit {
+  flex: none;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--blue-dd);
+  border-radius: 6px;
+  color: #fff;
+  font-size: 12px;
+  background: var(--gloss), linear-gradient(#5aa2ff, var(--blue));
+  text-shadow: 1px 1px 0 rgba(10, 30, 80, 0.4);
+}
+.me-edit { height: 24px; padding: 0 8px; font-size: 11px; color: var(--blue-d); border-color: var(--sky); background: #fff; text-shadow: none; }
+.me-ok:active, .me-edit:active { transform: translateY(1px); }
+.me-show { min-height: 30px; }
+.me-show b { flex: 1; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.me-saved { margin-left: 4px; color: #2fae6a; }

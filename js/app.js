@@ -83,8 +83,30 @@ $('msg').placeholder = `${CONFIG.owner}에게 쪽지 쓰기…`;
 
 const nick = $('nick');
 nick.maxLength = CONFIG.nickMax;
-nick.value = store.nick;
-nick.addEventListener('input', () => { store.nick = nick.value; save(); });
+// 대화명: 적고 '확인'을 눌러야 저장돼요. 비워 두고 확인하면 '익명'
+const myName = () => store.nick || '익명';
+function showNick(editing) {
+  $('nick-form').hidden = !editing;
+  $('nick-show').hidden = editing;
+  $('nick-name').textContent = `${myName()} 님`;
+  if (editing) { nick.value = store.nick; }
+}
+$('nick-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  store.nick = nick.value.trim().slice(0, CONFIG.nickMax);
+  save();
+  nick.blur();
+  showNick(false);
+  $('nick-msg').textContent = '✓ 저장됐어요';
+  setTimeout(() => { $('nick-msg').textContent = ''; }, 1800);
+  sfx.done();
+});
+$('nick-edit').addEventListener('click', () => {
+  sfx.tap();
+  showNick(true);
+  nick.focus();
+});
+showNick(!store.nick);
 
 function greeting() {
   const h = new Date().getHours();
@@ -261,7 +283,7 @@ $('composer').addEventListener('submit', async (e) => {
 
   busy = true;
   $('send-btn').disabled = true;
-  const item = { text, nickname: nick.value.trim().slice(0, CONFIG.nickMax), at: Date.now() };
+  const item = { text, nickname: store.nick, at: Date.now() };
   const bubble = outRow(item, 'wait');
   msg.value = '';
   onType();
@@ -376,7 +398,7 @@ const footDone = () => { $('foot-btn').disabled = true; $('foot-btn').textConten
 if (store.footDay === day) footDone();
 $('foot-btn').addEventListener('click', async () => {
   if (store.footDay === day) return;
-  const name = (nick.value.trim() || '익명').slice(0, CONFIG.nickMax);
+  const name = myName();
   $('foot-btn').disabled = true;
   try {
     await addFootprint(name);
