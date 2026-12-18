@@ -470,7 +470,37 @@ function renderQna(list) {
   $('qna-end').hidden = false;
   if (list.length > (store.qnaSeen || 0)) $('qna-new').hidden = false;
 }
+const qnaOpenTime = new Date(CONFIG.qnaOpenAt).getTime();
+let lockTimer = 0;
+function showLocked() {
+  const left = qnaOpenTime - Date.now();
+  if (left <= 0) { clearInterval(lockTimer); lockTimer = 0; loadDiary(); return; }
+  const d = Math.floor(left / 86400000);
+  const h = Math.floor(left / 3600000) % 24;
+  const m = Math.floor(left / 60000) % 60;
+  const sec = Math.floor(left / 1000) % 60;
+  const pad = (n) => String(n).padStart(2, '0');
+  $('qna-count').textContent = `D-${d + 1}`;
+  const box = $('qna-list');
+  if (!box.querySelector('.qna-lock')) {
+    box.textContent = '';
+    const card = el('div', 'qna-lock');
+    card.innerHTML = `<span class="lock-av">${ownerImg()}</span>`;
+    card.append(
+      el('p', 'lock-title', `답장 노트는 ${CONFIG.qnaOpenLabel}부터 열람 가능해요`),
+      el('p', 'lock-sub', '그때까지 쪽지 많이 보내 주세요 ♡'),
+      el('p', 'lock-clock'),
+    );
+    box.append(card);
+  }
+  box.querySelector('.lock-clock').textContent = `열리기까지 ${d}일 ${pad(h)}:${pad(m)}:${pad(sec)}`;
+}
 function loadDiary() {
+  if (Date.now() < qnaOpenTime) {
+    showLocked();
+    if (!lockTimer) lockTimer = setInterval(showLocked, 1000);
+    return;
+  }
   loadQna()
     .then((list) => { qnaLoaded = true; renderQna(list); window.__qnaCount = list.length; })
     .catch((err) => { console.warn(err); $('qna-list').innerHTML = '<p class="qna-empty">답장을 불러오지 못했어요.</p>'; });

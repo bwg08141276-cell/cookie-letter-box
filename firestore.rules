@@ -53,7 +53,8 @@ service cloud.firestore {
 
     // 공개 Q&A 다이어리: 누구나 보기, 관리자만 쓰기·고치기·내리기
     match /qna/{id} {
-      allow read: if true;
+      // 2026-12-24 00:00 (한국 시간)부터 누구나 보기. 그 전엔 관리자만
+      allow read: if isAdmin() || request.time >= timestamp.value(1798038000000);
       allow create, update: if isAdmin()
         && request.resource.data.keys().hasOnly(["q", "from", "a", "publishedAt"])
         && request.resource.data.q is string && request.resource.data.a is string

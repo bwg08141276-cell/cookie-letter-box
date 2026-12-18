@@ -9,7 +9,10 @@ export const CONFIG = {
   maxLength: 300,      // 쪽지 최대 글자 수
   nickMax: 12,         // 보내는 이 이름 최대 글자 수
   cooldownSec: 30,     // 쪽지 보낸 뒤 다음 쪽지까지 기다리는 시간
-  dailyLimit: 10,      // 한 기기에서 하루에 보낼 수 있는 쪽지 수
+  dailyLimit: 10,
+  // 답장 노트 여는 때(한국 시간). 바꾸면 firestore.rules 의 날짜도 같이 바꿔야 해요
+  qnaOpenAt: '2026-12-24T00:00:00+09:00',
+  qnaOpenLabel: '12월 24일',      // 한 기기에서 하루에 보낼 수 있는 쪽지 수
 };
 
 // 대화창을 열면 닷지♡가 차례로 보내는 인사 (한 줄 = 말풍선 하나)
