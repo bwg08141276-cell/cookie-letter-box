@@ -3,145 +3,150 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Christmas Cookie Atelier</title>
-  <meta name="theme-color" content="#FBF3E4">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <title>Puffy Buddy · 닷지♡에게 쪽지 보내기</title>
+  <meta name="description" content="닷지♡에게 익명으로 쪽지(질문)를 보낼 수 있는 작은 메신저">
+  <meta name="theme-color" content="#d9d2ff">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div class="phone">
+    <div class="phone-top" aria-hidden="true"><span class="speaker"></span></div>
 
-  <!-- 1. 베이커리 입구 -->
-  <section class="screen active" id="screen-intro">
-    <img class="hero-cookie" src="images/gingerbread.svg" alt="진저브레드 쿠키">
-    <span class="sign">OPEN</span>
-    <h1>Christmas<br>Cookie Atelier</h1>
-    <p class="sub">따뜻한 쿠키 공방에 오신 걸 환영해요.<br>쿠키를 직접 굽고 포장해서, 편지와 함께 보내 주세요.</p>
-    <button class="btn" data-go="dough">쿠키 만들러 들어가기</button>
-  </section>
+    <div class="screen" id="screen">
+      <!-- 맨 위 상태 줄 -->
+      <header class="status">
+        <span class="st-left" id="st-signal"></span>
+        <span class="st-title">Puffy Buddy</span>
+        <span class="st-right"><span id="st-clock">--:--</span><span id="st-battery"></span></span>
+      </header>
 
-  <!-- 2. 반죽과 틀 고르기 -->
-  <section class="screen" id="screen-dough">
-    <ol class="steps" data-step="1"></ol>
-    <h2>반죽과 틀을 골라요</h2>
-    <div class="preview-cookie" id="dough-preview"></div>
-    <div class="picker">
-      <p class="picker-label">반죽</p>
-      <div class="chips" id="dough-chips"></div>
-      <p class="picker-label">쿠키 틀</p>
-      <div class="chips" id="shape-chips"></div>
-    </div>
-    <div class="btn-row">
-      <button class="btn ghost" data-go="intro">처음으로</button>
-      <button class="btn green" data-go="decorate">꾸미러 가기</button>
-    </div>
-  </section>
+      <!-- 지금 어느 화면인지 -->
+      <nav class="crumb" id="crumb"></nav>
 
-  <!-- 3. 쿠키 꾸미기 -->
-  <section class="screen" id="screen-decorate">
-    <ol class="steps" data-step="2"></ol>
-    <h2>쿠키를 꾸며요</h2>
-    <p class="hint" id="deco-hint">장식을 끌어다 쿠키 위에 올려요. 톡 누르면 돌아가고, 쿠키 밖으로 빼면 지워져요.</p>
-    <div class="stage-wrap">
-      <svg class="stage" id="cookie-stage" viewBox="0 0 200 200"></svg>
-    </div>
-    <div class="toolbar">
-      <div class="seg">
-        <button class="seg-btn active" data-mode="topping">장식</button>
-        <button class="seg-btn" data-mode="pen">아이싱 펜</button>
-      </div>
-      <button class="icon-btn" id="undo" aria-label="되돌리기">↶</button>
-      <button class="icon-btn" id="reset" aria-label="모두 지우기">↺</button>
-    </div>
-    <div class="tray" id="topping-tray"></div>
-    <div class="tray pens" id="pen-tray" hidden></div>
-    <div class="btn-row">
-      <button class="btn ghost" data-go="dough">이전</button>
-      <button class="btn" id="bake">오븐에 굽기</button>
-    </div>
-  </section>
+      <main class="views">
+        <!-- 홈 -->
+        <section class="view" id="view-home" data-title="홈">
+          <div class="lcd panel" aria-label="지금 시각">
+            <p class="lcd-time" id="lcd-time">--:--</p>
+            <p class="lcd-date" id="lcd-date"></p>
+            <p class="lcd-visit" id="lcd-visit"></p>
+          </div>
 
-  <!-- 4. 포장하기 -->
-  <section class="screen" id="screen-wrap">
-    <ol class="steps" data-step="3"></ol>
-    <h2 id="wrap-title">상자에 담아요</h2>
-    <div class="stage-wrap">
-      <svg class="stage" id="box-stage" viewBox="0 0 220 220"></svg>
-    </div>
-    <div id="wrap-before">
-      <button class="btn" id="put-in">쿠키를 상자에 담기</button>
-    </div>
-    <div id="wrap-after" hidden>
-      <p class="hint">스티커는 끌어다 상자에 붙여요. 톡 누르면 돌아가고, 밖으로 빼면 떼어져요.</p>
-      <div class="picker">
-        <p class="picker-label">포장지</p>
-        <div class="chips" id="paper-chips"></div>
-        <p class="picker-label">리본</p>
-        <div class="chips" id="ribbon-chips"></div>
-        <p class="picker-label">스티커</p>
-        <div class="tray" id="sticker-tray"></div>
-      </div>
-      <div class="btn-row">
-        <button class="btn ghost" id="wrap-back">다시 꾸미기</button>
-        <button class="btn green" data-go="letter">편지 쓰기</button>
-      </div>
-    </div>
-  </section>
+          <div class="profile panel" style="margin-top:12px">
+            <div class="profile-pic" id="owner-pic"></div>
+            <div class="profile-text">
+              <p class="profile-name" id="owner-name"></p>
+              <p class="profile-mood" id="owner-mood"></p>
+              <p class="profile-online"><i class="dot"></i> 접속 중</p>
+            </div>
+          </div>
 
-  <!-- 5. 편지 쓰기 -->
-  <section class="screen" id="screen-letter">
-    <ol class="steps" data-step="4"></ol>
-    <h2>To. 쿠키 공방 주인</h2>
-    <div class="letter">
-      <div id="questions"></div>
-      <button class="add-q" id="add-question" type="button">+ 질문 하나 더 쓰기</button>
-      <label for="nickname">From. (비워 두면 익명으로 보내져요)</label>
-      <input id="nickname" maxlength="30" placeholder="익명의 쿠키" autocomplete="off">
-    </div>
-    <div class="btn-row">
-      <button class="btn ghost" data-go="wrap">포장 고치기</button>
-      <button class="btn green" id="to-confirm">다 썼어요</button>
-    </div>
-  </section>
+          <div class="ticker panel" aria-label="오늘의 한마디">
+            <span class="ticker-label" id="ticker-icon"></span>
+            <div class="ticker-track"><p class="ticker-text" id="ticker-text"></p></div>
+          </div>
 
-  <!-- 6. 최종 확인 -->
-  <section class="screen" id="screen-confirm">
-    <h2>이대로 보낼까요?</h2>
-    <div class="gift-row">
-      <div class="gift-thumb" id="confirm-cookie"></div>
-      <div class="gift-thumb" id="confirm-box"></div>
-    </div>
-    <div class="letter">
-      <div id="preview"></div>
-      <p class="from" id="preview-from"></p>
-    </div>
-    <div class="btn-row">
-      <button class="btn ghost" data-go="letter">고치기</button>
-      <button class="btn" id="send">보내기</button>
-    </div>
-  </section>
+          <p class="greet" id="greet"></p>
 
-  <!-- 7. 전송 완료 -->
-  <section class="screen" id="screen-done">
-    <div class="fly-box" id="fly-box"></div>
-    <div class="done-text">
-      <h2>쿠키 상자가 도착했어요!</h2>
-      <p class="sub">소중한 편지 고마워요.<br>쿠키처럼 따뜻한 연말 보내세요.</p>
-      <button class="btn green" id="again">쿠키 하나 더 만들기</button>
-    </div>
-  </section>
+          <div class="menu">
+            <button class="menu-item" type="button" data-go="write">
+              <span class="menu-icon" id="mi-write"></span>
+              <span class="menu-label">쪽지 보내기</span>
+              <span class="menu-sub">닷지♡에게 질문하기</span>
+            </button>
+            <button class="menu-item" type="button" data-go="sent">
+              <span class="menu-icon" id="mi-sent"></span>
+              <span class="menu-label">보낸 쪽지함</span>
+              <span class="menu-sub" id="sent-count">0통</span>
+            </button>
+          </div>
+        </section>
 
-  <!-- 오븐 연출 -->
-  <div class="oven" id="oven" hidden>
-    <div class="oven-glow"></div>
-    <div class="oven-cookie" id="oven-cookie"></div>
-    <p>오븐에서 노릇노릇 굽는 중...</p>
+        <!-- 쪽지 쓰기 -->
+        <section class="view" id="view-write" data-title="새 쪽지" hidden>
+          <form class="write" id="write-form" autocomplete="off">
+            <div class="field panel">
+              <span class="field-label">받는 사람</span>
+              <span class="field-value" id="to-name"></span>
+            </div>
+            <label class="field panel">
+              <span class="field-label">보내는 이</span>
+              <input class="field-input" id="nick" name="nick" type="text" placeholder="비워 두면 익명">
+            </label>
+            <!-- 사람 눈엔 안 보이는 칸: 스팸 프로그램이 채우면 막아요 -->
+            <input class="hp" id="hp" name="website" type="text" tabindex="-1" aria-hidden="true">
+
+            <div class="memo panel">
+              <textarea id="msg" name="msg" placeholder="궁금한 걸 적어 주세요 ♡" aria-label="쪽지 내용"></textarea>
+              <div class="memo-foot">
+                <span id="today"></span>
+                <span id="count">(0 / 300)</span>
+              </div>
+            </div>
+
+            <div class="emotes" id="emotes" aria-label="이모티콘 넣기"></div>
+
+            <p class="form-msg" id="form-msg" role="status"></p>
+
+            <div class="actions">
+              <button class="pbtn" type="button" id="clear-btn">지우기</button>
+              <button class="pbtn pbtn-main" type="submit" id="send-btn">보내기</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- 보내는 중 / 보냄 -->
+        <section class="view" id="view-sending" data-title="전송" hidden>
+          <div class="sending">
+            <div class="fly" id="fly"></div>
+            <p class="sending-text" id="sending-text">쪽지를 보내는 중…</p>
+            <div class="bar"><span id="bar-fill"></span></div>
+            <div class="done" id="done" hidden>
+              <p class="done-title">쪽지를 보냈어요!</p>
+              <p class="done-sub">닷지♡가 곧 읽어 줄 거예요.</p>
+              <div class="actions">
+                <button class="pbtn" type="button" data-go="home">홈으로</button>
+                <button class="pbtn pbtn-main" type="button" data-go="write">하나 더 쓰기</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 보낸 쪽지함 -->
+        <section class="view" id="view-sent" data-title="보낸 쪽지함" hidden>
+          <p class="hint">이 기기에서 보낸 쪽지만 보여요. 다른 사람은 볼 수 없어요.</p>
+          <ul class="sent-list" id="sent-list"></ul>
+        </section>
+
+        <!-- 보낸 쪽지 하나 -->
+        <section class="view" id="view-read" data-title="쪽지 보기" hidden>
+          <div class="memo panel memo-read">
+            <p class="read-head" id="read-head"></p>
+            <p class="read-body" id="read-body"></p>
+            <div class="memo-foot"><span id="read-date"></span><span id="read-count"></span></div>
+          </div>
+          <div class="actions">
+            <button class="pbtn" type="button" id="read-prev">이전 쪽지</button>
+            <button class="pbtn" type="button" id="read-next">다음 쪽지</button>
+          </div>
+        </section>
+      </main>
+
+      <!-- 아래 버튼 줄 -->
+      <footer class="keys">
+        <button class="key" type="button" id="key-back" aria-label="뒤로"></button>
+        <button class="key key-wide" type="button" id="key-home" aria-label="홈"></button>
+        <button class="key" type="button" id="key-sound" aria-label="소리 켜고 끄기"></button>
+      </footer>
+
+      <div class="sparkles" id="sparkles" aria-hidden="true"></div>
+    </div>
+
+    <div class="phone-bottom" aria-hidden="true">
+      <span class="brand">puffy</span>
+    </div>
   </div>
 
-  <div class="ghost-item" id="ghost"></div>
-  <div class="toast" id="toast"></div>
-
-  <script type="module" src="app.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

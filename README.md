@@ -1,6 +1,18 @@
-# Christmas Cookie Atelier
+# Puffy Buddy
 
-팔로워가 쿠키를 만들고 포장해서 편지(질문)를 보내는 크리스마스 질문함이에요.
+닷지♡에게 익명 쪽지(질문)를 보내는 옛날 폰 메신저 느낌의 작은 사이트예요.
+(예전 쿠키 질문함 자리를 이걸로 바꿨어요. 예전 파일은 git 기록에 남아 있어요.)
 
-- 화면: GitHub Pages
-- 질문 저장, 관리자 로그인: Firebase (Firestore, Authentication)
+## 파일
+- `index.html`, `css/style.css`, `js/app.js`: 방문자 화면 (홈, 쪽지 쓰기, 보낸 쪽지함)
+- `js/config.js`: 닉네임, 한마디, 글자 수 제한 같은 문구 바꾸는 곳
+- `js/pixels.js`: 도트 그림 (모두 직접 그린 그림)
+- `admin.html`, `js/admin.js`: 관리자 쪽지함 (로그인해야 열려요)
+- `js/firebase.js`: Firebase 주소 정보 (비밀번호 아님)
+- `firestore.rules`: 보안 규칙. Firebase 콘솔 > Firestore > 규칙 탭에 붙여넣고 게시해야 해요.
+- `fonts/`: Galmuri11 글꼴 (OFL 라이선스)
+
+## 보안
+- 방문자는 `notes`에 새 쪽지 만들기만 가능 (2~400자, 이름 24자 이하)
+- 읽기, 읽음 표시, 지우기는 관리자 UID만
+- 스팸 방지: 숨은 칸, 30초 간격, 기기당 하루 10통
