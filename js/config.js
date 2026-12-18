@@ -2,8 +2,8 @@
 export const CONFIG = {
   appName: 'Puffy Buddy',
   owner: '닷지♡',                         // 쪽지 받는 사람
-  ownerMood: '(예시) 질문 많이 보내 주세요 ♡', // 프로필 아래 한 줄
-  todayLine: '(예시) 오늘도 와 줘서 고마워요. 궁금한 거 아무거나 물어봐 주세요!', // 홈 화면 흐르는 글
+  ownerMood: '무엇이든 물어보세요 ∩^ω^∩', // 이름 아래 한 줄 + 대화창 첫 인사
+  todayLine: '(예시) 오늘도 와 줘서 고마워요. 궁금한 거 아무거나 물어봐 주세요!', // 첫 화면 NOTICE 줄에 흐르는 글
   maxLength: 300,      // 쪽지 최대 글자 수
   nickMax: 12,         // 보내는 이 이름 최대 글자 수
   cooldownSec: 30,     // 쪽지 보낸 뒤 다음 쪽지까지 기다리는 시간

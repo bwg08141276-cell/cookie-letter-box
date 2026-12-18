@@ -2,10 +2,10 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Puffy Buddy · 닷지♡에게 쪽지 보내기</title>
   <meta name="description" content="닷지♡에게 익명으로 쪽지(질문)를 보낼 수 있는 작은 메신저">
-  <meta name="theme-color" content="#d9d2ff">
+  <meta name="theme-color" content="#2f6fd6">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -16,135 +16,88 @@
       <!-- 맨 위 상태 줄 -->
       <header class="status">
         <span class="st-left" id="st-signal"></span>
-        <span class="st-title">Puffy Buddy</span>
+        <span class="st-mid">PUFFY</span>
         <span class="st-right"><span id="st-clock">--:--</span><span id="st-battery"></span></span>
       </header>
 
-      <!-- 지금 어느 화면인지 -->
-      <nav class="crumb" id="crumb"></nav>
+      <!-- ===== 친구 목록 (첫 화면) ===== -->
+      <section class="page" id="page-list">
+        <header class="appbar">
+          <span class="appbar-logo" id="logo-pix"></span>
+          <h1 class="appbar-title">Puffy Buddy</h1>
+          <button class="icon-btn" type="button" id="sound-btn" aria-label="소리 켜고 끄기"></button>
+        </header>
 
-      <main class="views">
-        <!-- 홈 -->
-        <section class="view" id="view-home" data-title="홈">
-          <div class="lcd panel" aria-label="지금 시각">
-            <p class="lcd-time" id="lcd-time">--:--</p>
-            <p class="lcd-date" id="lcd-date"></p>
-            <p class="lcd-visit" id="lcd-visit"></p>
+        <!-- 내 정보 -->
+        <div class="me">
+          <span class="av av-me" id="me-pix"></span>
+          <div class="me-text">
+            <label class="me-label" for="nick">내 대화명</label>
+            <input class="me-input" id="nick" type="text" placeholder="익명" autocomplete="off">
           </div>
-
-          <div class="profile panel" style="margin-top:12px">
-            <div class="profile-pic" id="owner-pic"></div>
-            <div class="profile-text">
-              <p class="profile-name" id="owner-name"></p>
-              <p class="profile-mood" id="owner-mood"></p>
-              <p class="profile-online"><i class="dot"></i> 접속 중</p>
-            </div>
+          <div class="me-clock">
+            <b id="big-time">--:--</b>
+            <small id="big-date"></small>
           </div>
+        </div>
 
-          <div class="ticker panel" aria-label="오늘의 한마디">
-            <span class="ticker-label" id="ticker-icon"></span>
-            <div class="ticker-track"><p class="ticker-text" id="ticker-text"></p></div>
-          </div>
+        <!-- 흐르는 한마디 -->
+        <div class="notice" aria-label="오늘의 한마디">
+          <span class="notice-tag">NOTICE</span>
+          <div class="notice-track"><p class="notice-text" id="notice-text"></p></div>
+        </div>
 
+        <div class="list-body">
+          <p class="group">▼ 친구 <span>(1/1)</span></p>
+          <button class="buddy" type="button" id="open-chat">
+            <span class="av" id="owner-pix"><i class="online"></i></span>
+            <span class="buddy-text">
+              <b id="owner-name"></b>
+              <small id="owner-mood"></small>
+            </span>
+            <span class="badge" id="sent-badge" hidden></span>
+          </button>
           <p class="greet" id="greet"></p>
+          <p class="visit" id="visit"></p>
+        </div>
 
-          <div class="menu">
-            <button class="menu-item" type="button" data-go="write">
-              <span class="menu-icon" id="mi-write"></span>
-              <span class="menu-label">쪽지 보내기</span>
-              <span class="menu-sub">닷지♡에게 질문하기</span>
-            </button>
-            <button class="menu-item" type="button" data-go="sent">
-              <span class="menu-icon" id="mi-sent"></span>
-              <span class="menu-label">보낸 쪽지함</span>
-              <span class="menu-sub" id="sent-count">0통</span>
-            </button>
+        <footer class="list-foot">눌러서 대화창 열기 · 쪽지는 닷지♡만 볼 수 있어요</footer>
+      </section>
+
+      <!-- ===== 대화창 ===== -->
+      <section class="page" id="page-chat" hidden>
+        <header class="appbar chatbar">
+          <button class="icon-btn" type="button" id="back-btn" aria-label="친구 목록으로"></button>
+          <span class="av av-sm" id="chat-pix"><i class="online"></i></span>
+          <div class="chatbar-text">
+            <b id="chat-name"></b>
+            <small>접속 중 · 쪽지 받는 중</small>
           </div>
-        </section>
+          <button class="icon-btn" type="button" id="sound-btn2" aria-label="소리 켜고 끄기"></button>
+        </header>
 
-        <!-- 쪽지 쓰기 -->
-        <section class="view" id="view-write" data-title="새 쪽지" hidden>
-          <form class="write" id="write-form" autocomplete="off">
-            <div class="field panel">
-              <span class="field-label">받는 사람</span>
-              <span class="field-value" id="to-name"></span>
+        <div class="log" id="log" aria-live="polite"></div>
+
+        <form class="composer" id="composer" autocomplete="off">
+          <!-- 사람 눈엔 안 보이는 칸: 스팸 프로그램이 채우면 막아요 -->
+          <input class="hp" id="hp" name="website" type="text" tabindex="-1" aria-hidden="true">
+          <div class="emotes" id="emotes" hidden></div>
+          <p class="form-msg" id="form-msg" role="status"></p>
+          <div class="composer-row">
+            <button class="icon-btn emote-toggle" type="button" id="emote-btn" aria-label="이모티콘" aria-expanded="false">^ω^</button>
+            <div class="input-wrap">
+              <textarea id="msg" rows="1" placeholder="닷지♡에게 쪽지 쓰기…" aria-label="쪽지 내용"></textarea>
+              <span class="count" id="count">0/300</span>
             </div>
-            <label class="field panel">
-              <span class="field-label">보내는 이</span>
-              <input class="field-input" id="nick" name="nick" type="text" placeholder="비워 두면 익명">
-            </label>
-            <!-- 사람 눈엔 안 보이는 칸: 스팸 프로그램이 채우면 막아요 -->
-            <input class="hp" id="hp" name="website" type="text" tabindex="-1" aria-hidden="true">
-
-            <div class="memo panel">
-              <textarea id="msg" name="msg" placeholder="궁금한 걸 적어 주세요 ♡" aria-label="쪽지 내용"></textarea>
-              <div class="memo-foot">
-                <span id="today"></span>
-                <span id="count">(0 / 300)</span>
-              </div>
-            </div>
-
-            <div class="emotes" id="emotes" aria-label="이모티콘 넣기"></div>
-
-            <p class="form-msg" id="form-msg" role="status"></p>
-
-            <div class="actions">
-              <button class="pbtn" type="button" id="clear-btn">지우기</button>
-              <button class="pbtn pbtn-main" type="submit" id="send-btn">보내기</button>
-            </div>
-          </form>
-        </section>
-
-        <!-- 보내는 중 / 보냄 -->
-        <section class="view" id="view-sending" data-title="전송" hidden>
-          <div class="sending">
-            <div class="fly" id="fly"></div>
-            <p class="sending-text" id="sending-text">쪽지를 보내는 중…</p>
-            <div class="bar"><span id="bar-fill"></span></div>
-            <div class="done" id="done" hidden>
-              <p class="done-title">쪽지를 보냈어요!</p>
-              <p class="done-sub">닷지♡가 곧 읽어 줄 거예요.</p>
-              <div class="actions">
-                <button class="pbtn" type="button" data-go="home">홈으로</button>
-                <button class="pbtn pbtn-main" type="button" data-go="write">하나 더 쓰기</button>
-              </div>
-            </div>
+            <button class="send" type="submit" id="send-btn">보내기</button>
           </div>
-        </section>
+        </form>
+      </section>
 
-        <!-- 보낸 쪽지함 -->
-        <section class="view" id="view-sent" data-title="보낸 쪽지함" hidden>
-          <p class="hint">이 기기에서 보낸 쪽지만 보여요. 다른 사람은 볼 수 없어요.</p>
-          <ul class="sent-list" id="sent-list"></ul>
-        </section>
-
-        <!-- 보낸 쪽지 하나 -->
-        <section class="view" id="view-read" data-title="쪽지 보기" hidden>
-          <div class="memo panel memo-read">
-            <p class="read-head" id="read-head"></p>
-            <p class="read-body" id="read-body"></p>
-            <div class="memo-foot"><span id="read-date"></span><span id="read-count"></span></div>
-          </div>
-          <div class="actions">
-            <button class="pbtn" type="button" id="read-prev">이전 쪽지</button>
-            <button class="pbtn" type="button" id="read-next">다음 쪽지</button>
-          </div>
-        </section>
-      </main>
-
-      <!-- 아래 버튼 줄 -->
-      <footer class="keys">
-        <button class="key" type="button" id="key-back" aria-label="뒤로"></button>
-        <button class="key key-wide" type="button" id="key-home" aria-label="홈"></button>
-        <button class="key" type="button" id="key-sound" aria-label="소리 켜고 끄기"></button>
-      </footer>
-
-      <div class="sparkles" id="sparkles" aria-hidden="true"></div>
+      <div class="bubbles" id="bubbles" aria-hidden="true"></div>
     </div>
 
-    <div class="phone-bottom" aria-hidden="true">
-      <span class="brand">puffy</span>
-    </div>
+    <div class="phone-bottom" aria-hidden="true"><span class="brand">puffy</span></div>
   </div>
 
   <script type="module" src="js/app.js"></script>

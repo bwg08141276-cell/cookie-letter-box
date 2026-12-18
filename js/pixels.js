@@ -2,7 +2,7 @@
 // 모두 이 사이트를 위해 새로 그린 그림이에요.
 const PAL = {
   k: 'var(--ink)', w: '#ffffff', p: 'var(--pink)', P: 'var(--pink-d)', m: 'var(--mint)',
-  l: 'var(--lilac)', y: '#ffe27a', s: '#a9dcff', c: 'var(--cream)',
+  l: 'var(--sky)', y: '#ffe27a', s: '#a9dcff', c: '#fffaf2', b: 'var(--blue)',
 };
 
 export const ART = {
