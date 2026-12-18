@@ -27,6 +27,30 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["read"]);
     }
 
+    // 방문자 수: 누구나 보기, 한 번에 1씩만 올리기
+    function validDay(d) { return d.day is string && d.day.size() == 10; }
+    match /stats/visits {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(["total", "today", "day"])
+        && request.resource.data.total == 1 && request.resource.data.today == 1
+        && validDay(request.resource.data);
+      allow update: if request.resource.data.keys().hasOnly(["total", "today", "day"])
+        && validDay(request.resource.data)
+        && request.resource.data.total == resource.data.total + 1
+        && ((request.resource.data.day == resource.data.day && request.resource.data.today == resource.data.today + 1)
+          || (request.resource.data.day != resource.data.day && request.resource.data.today == 1));
+    }
+
+    // 발자국: 누구나 최근 20개까지 보기, 이름(12자 이하)만 남기기
+    match /footprints/{id} {
+      allow list: if request.query.limit <= 20;
+      allow create: if request.resource.data.keys().hasOnly(["nick", "createdAt"])
+        && request.resource.data.nick is string
+        && request.resource.data.nick.size() >= 1 && request.resource.data.nick.size() <= 24
+        && request.resource.data.createdAt == request.time;
+      allow delete: if isAdmin();
+    }
+
     // 예전 쿠키 질문함 편지: 새로 받지 않고, 관리자만 보거나 지울 수 있어요
     match /letters/{letterId} {
       allow read, delete: if isAdmin();

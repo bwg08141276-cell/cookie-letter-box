@@ -1,6 +1,9 @@
 // ===== Puffy Buddy: 친구 목록, 대화창, 쪽지 보내기 =====
 import { CONFIG, EMOTES } from './config.js';
 import { pix } from './pixels.js';
+import { bgm } from './bgm.js';
+import { todayFortune, drawFortune, todayKey } from './fortune.js';
+import { countVisit, loadFootprints, addFootprint } from './live.js';
 
 const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -129,6 +132,7 @@ for (const id of ['sound-btn', 'sound-btn2']) {
     store.sound = !store.sound;
     save();
     drawSound();
+    if (!store.sound && bgm.playing) { bgm.stop(); $('bgm-state').textContent = '소리 꺼짐'; }
     sfx.tap();
   });
 }
@@ -292,6 +296,102 @@ $('composer').addEventListener('submit', async (e) => {
   store.sent.unshift(item);
   store.sent = store.sent.slice(0, 50);
   save();
+});
+
+// ===== 미니홈피 카드 =====
+const MOODS = { 설렘: '♡', 행복: '☀', 졸림: 'z z', 바쁨: '!!', 우울: '☂', 신남: '♪' };
+$('hompy-title').textContent = `${CONFIG.owner}'s ROOM`;
+$('hompy-pic').innerHTML = pix('cloud', 4);
+$('mood').textContent = `${MOODS[CONFIG.mood] || '♡'} ${CONFIG.mood}`;
+$('hompy-intro').textContent = CONFIG.ownerMood;
+$('hompy-chat').addEventListener('click', () => { sfx.open(); showChat(); });
+
+const day = todayKey();
+countVisit(day, store.countedDay === day)
+  .then((c) => {
+    store.countedDay = day;
+    save();
+    $('cnt-today').textContent = c.today;
+    $('cnt-total').textContent = c.total;
+  })
+  .catch((err) => console.warn('방문자 수를 못 불러왔어요', err));
+
+// ===== BGM =====
+bgm.init({ root: document.querySelector('.bgm'), name: $('bgm-name'), time: $('bgm-time'), play: $('bgm-play') });
+$('bgm-play').addEventListener('click', () => {
+  if (bgm.playing) { bgm.stop(); $('bgm-state').textContent = '잠깐 멈춤'; return; }
+  if (!store.sound) { store.sound = true; save(); drawSound(); }
+  bgm.play();
+  $('bgm-state').textContent = '지금 재생 중';
+});
+$('bgm-prev').addEventListener('click', () => { sfx.tap(); bgm.change(-1); });
+$('bgm-next').addEventListener('click', () => { sfx.tap(); bgm.change(1); });
+
+// ===== 오늘의 운세 =====
+function showLuck(l) {
+  $('luck-box').innerHTML = '';
+  const r = el('p', 'luck-result');
+  r.append(el('b', '', l.grade), document.createTextNode(l.text), el('small', '', `행운의 물건: ${l.item}`));
+  $('luck-box').append(r);
+  $('luck-btn').disabled = true;
+  $('luck-btn').textContent = '내일 또 뽑아요';
+}
+const had = todayFortune(store);
+if (had) showLuck(had);
+$('luck-btn').addEventListener('click', async () => {
+  if (todayFortune(store)) return;
+  $('luck-btn').disabled = true;
+  $('capsule').classList.add('shake');
+  bloop(500, 700, 0.08); bloop(520, 760, 0.08, 0.1, 0.15); bloop(540, 820, 0.08, 0.1, 0.3);
+  await wait(800);
+  const l = drawFortune(store);
+  save();
+  sfx.done();
+  showLuck(l);
+});
+
+// ===== 발자국 =====
+function ago(d) {
+  const m = Math.floor((Date.now() - d.getTime()) / 60000);
+  if (m < 1) return '방금';
+  if (m < 60) return `${m}분 전`;
+  if (m < 1440) return `${Math.floor(m / 60)}시간 전`;
+  return `${Math.floor(m / 1440)}일 전`;
+}
+function renderFoot(list, fresh = false) {
+  const ul = $('foot-list');
+  ul.textContent = '';
+  if (!list.length) { ul.append(el('li', 'foot-empty', '아직 아무도 없어요. 첫 발자국을 남겨 주세요!')); return; }
+  list.forEach((f, i) => {
+    const li = el('li', fresh && i === 0 ? 'is-new' : '');
+    li.append(el('span', '', `${f.nick}님이 다녀갔어요`), el('small', '', ago(f.at)));
+    ul.append(li);
+  });
+}
+let feet = [];
+loadFootprints()
+  .then((list) => { feet = list; renderFoot(feet); })
+  .catch((err) => { console.warn(err); $('foot-list').innerHTML = '<li class="foot-empty">발자국을 불러오지 못했어요.</li>'; });
+const footDone = () => { $('foot-btn').disabled = true; $('foot-btn').textContent = '오늘 남겼어요'; };
+if (store.footDay === day) footDone();
+$('foot-btn').addEventListener('click', async () => {
+  if (store.footDay === day) return;
+  const name = (nick.value.trim() || '익명').slice(0, CONFIG.nickMax);
+  $('foot-btn').disabled = true;
+  try {
+    await addFootprint(name);
+    store.footDay = day;
+    save();
+    footDone();
+    sfx.done();
+    feet.unshift({ nick: name, at: new Date() });
+    renderFoot(feet.slice(0, 20), true);
+  } catch (err) {
+    console.warn(err);
+    sfx.error();
+    $('foot-btn').disabled = false;
+    $('foot-btn').textContent = '다시 남기기';
+  }
 });
 
 showList();
